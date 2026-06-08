@@ -1,5 +1,4 @@
-```html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -10,13 +9,12 @@
       --bg: #f6f7fb;
       --panel: #ffffff;
       --ink: #182033;
-      --muted: #5c667a;
+      --muted: #5d6678;
       --line: #d9deea;
       --accent: #2563eb;
       --accent-dark: #1d4ed8;
       --good: #15803d;
       --bad: #b91c1c;
-      --warn: #92400e;
       --soft-blue: #eaf1ff;
       --soft-green: #eaf8ef;
       --soft-red: #fff0f0;
@@ -24,9 +22,7 @@
       --radius: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -60,9 +56,7 @@
       font-size: 1rem;
     }
 
-    main {
-      padding: 20px 0 34px;
-    }
+    main { padding: 20px 0 34px; }
 
     .layout {
       display: grid;
@@ -148,27 +142,21 @@
       color: white;
     }
 
-    button:hover {
-      background: var(--accent-dark);
-    }
+    button:hover { background: var(--accent-dark); }
 
     button.secondary {
       background: #e7ecf5;
       color: #172033;
     }
 
-    button.secondary:hover {
-      background: #dbe3f1;
-    }
+    button.secondary:hover { background: #dbe3f1; }
 
     button.danger {
       background: #fee2e2;
       color: var(--bad);
     }
 
-    button.danger:hover {
-      background: #fecaca;
-    }
+    button.danger:hover { background: #fecaca; }
 
     button:disabled {
       cursor: not-allowed;
@@ -182,9 +170,7 @@
       margin-top: 14px;
     }
 
-    .button-row button {
-      flex: 1 1 120px;
-    }
+    .button-row button { flex: 1 1 120px; }
 
     .app-card {
       padding: 18px;
@@ -321,9 +307,7 @@
       font-size: 1rem;
     }
 
-    .feedback p {
-      margin: 5px 0;
-    }
+    .feedback p { margin: 5px 0; }
 
     .type-form {
       display: flex;
@@ -332,9 +316,7 @@
       margin: 12px 0;
     }
 
-    .type-form input {
-      flex: 1;
-    }
+    .type-form input { flex: 1; }
 
     .flashcard {
       border: 1px solid var(--line);
@@ -351,9 +333,7 @@
       padding-top: 14px;
     }
 
-    .flash-answer.visible {
-      display: block;
-    }
+    .flash-answer.visible { display: block; }
 
     .review-list {
       display: grid;
@@ -368,9 +348,7 @@
       background: #f8fafc;
     }
 
-    .review-item p {
-      margin: 5px 0;
-    }
+    .review-item p { margin: 5px 0; }
 
     .empty {
       color: var(--muted);
@@ -386,26 +364,13 @@
       font-size: 0.92rem;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     @media (max-width: 820px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-
-      .controls {
-        position: static;
-      }
-
-      .stats {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .type-form {
-        flex-direction: column;
-      }
+      .layout { grid-template-columns: 1fr; }
+      .controls { position: static; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .type-form { flex-direction: column; }
     }
   </style>
 </head>
@@ -444,6 +409,7 @@
 
           <div class="button-row">
             <button id="startBtn" type="button">Start</button>
+            <button id="resumeBtn" type="button" class="secondary">Resume Saved</button>
             <button id="restartBtn" type="button" class="secondary">Restart</button>
           </div>
 
@@ -465,7 +431,7 @@
           </ul>
 
           <h3>Refugee</h3>
-          <p>Review Josef, Isabel, and Mahmoud; their historical settings; the danger of forced migration; courage, family, hope, and the responsibility to help refugees.</p>
+          <p>Review Josef, Isabel, and Mahmoud; their families, friends, minor characters, historical settings, key choices, and themes of courage, survival, visibility, hope, and compassion.</p>
         </section>
       </aside>
 
@@ -492,1317 +458,238 @@
 
   <script>
     const MODES = ["Multiple Choice", "Type the Answer", "Flashcards", "Mixed Practice", "Final Review Quiz"];
-
     const allModes = MODES.slice();
+    const SESSION_KEY = "elaFinalStudyCurrentSession";
+    const BEST_PREFIX = "elaFinalBestScore:";
+
+    const royalQuestions = [
+      ["roa-001", "dog", "[blue, fuzzy, old, favorite, toy, childhood, my, two]", "my two favorite old blue childhood fuzzy toy dog", ["my two favorite old blue childhood fuzzy toy"], ["my two favorite old blue childhood fuzzy toy dog", "two my old favorite blue fuzzy childhood toy dog", "my favorite two blue old toy fuzzy childhood dog", "blue fuzzy old favorite toy childhood my two dog"], "Determiner my, Number two, Opinion favorite, Age old, Color blue, Origin childhood, Material fuzzy, Purpose toy, then noun dog."],
+      ["roa-002", "table", "[wooden, old, round, the, beautiful, dining]", "the beautiful old round wooden dining table", ["the beautiful old round wooden dining"], ["the beautiful old round wooden dining table", "the old beautiful wooden round dining table", "beautiful the round old dining wooden table", "the dining wooden round old beautiful table"], "Determiner the, Opinion beautiful, Age old, Shape round, Material wooden, Purpose dining, then noun table."],
+      ["roa-003", "vase", "[glass, three, tiny, antique, blue, Japanese]", "three tiny antique blue Japanese glass vases", ["three tiny antique blue japanese glass vase", "three tiny antique blue Japanese glass vase"], ["three tiny antique blue Japanese glass vases", "tiny three blue antique glass Japanese vases", "Japanese three antique tiny blue glass vases", "three glass tiny Japanese antique blue vases"], "Number three, Size tiny, Age antique, Color blue, Origin Japanese, Material glass, then noun vases."],
+      ["roa-004", "jacket", "[leather, black, stylish, new, my, motorcycle]", "my stylish new black leather motorcycle jacket", ["my stylish new black leather motorcycle"], ["my stylish new black leather motorcycle jacket", "my new stylish leather black motorcycle jacket", "stylish my black new motorcycle leather jacket", "my motorcycle leather black new stylish jacket"], "Determiner my, Opinion stylish, Age new, Color black, Material leather, Purpose motorcycle, then noun jacket."],
+      ["roa-005", "boxes", "[cardboard, square, several, large, brown, shipping]", "several large square brown cardboard shipping boxes", ["several large square brown cardboard shipping box"], ["several large square brown cardboard shipping boxes", "large several brown square shipping cardboard boxes", "several shipping cardboard brown square large boxes", "brown several large cardboard square shipping boxes"], "Number several, Size large, Shape square, Color brown, Material cardboard, Purpose shipping, then noun boxes."],
+      ["roa-006", "car", "[red, Italian, sleek, sports, new, a]", "a sleek new red Italian sports car", ["a sleek new red italian sports car"], ["a sleek new red Italian sports car", "a new sleek Italian red sports car", "red a sleek sports new Italian car", "a sports Italian red new sleek car"], "Determiner a, Opinion sleek, Age new, Color red, Origin Italian, Purpose sports, then noun car."],
+      ["roa-007", "cookies", "[warm, chocolate, delicious, twelve, small]", "twelve delicious small warm chocolate cookies", ["twelve delicious small warm chocolate cookie"], ["twelve delicious small warm chocolate cookies", "delicious twelve chocolate small warm cookies", "warm small twelve delicious chocolate cookies", "twelve chocolate delicious warm small cookies"], "Number twelve, Opinion delicious, Size small, Age warm, Material chocolate, then noun cookies."],
+      ["roa-008", "chair", "[green, comfortable, plastic, little, classroom, that]", "that comfortable little green plastic classroom chair", ["that comfortable little green plastic classroom"], ["that comfortable little green plastic classroom chair", "comfortable that little classroom plastic green chair", "that green comfortable plastic little classroom chair", "classroom that plastic green little comfortable chair"], "Determiner that, Opinion comfortable, Size little, Color green, Material plastic, Purpose classroom, then noun chair."],
+      ["roa-009", "mirrors", "[oval, silver, two, elegant, French]", "two elegant oval silver French mirrors", ["two elegant oval silver french mirrors", "two elegant oval silver French mirror"], ["two elegant oval silver French mirrors", "elegant two French oval silver mirrors", "two silver elegant French oval mirrors", "French two elegant silver oval mirrors"], "Number two, Opinion elegant, Shape oval, Color silver, Origin French, then noun mirrors."],
+      ["roa-010", "bag", "[canvas, beach, enormous, striped, our]", "our enormous striped canvas beach bag", ["our enormous striped canvas beach"], ["our enormous striped canvas beach bag", "our striped enormous beach canvas bag", "enormous our canvas striped beach bag", "our beach canvas striped enormous bag"], "Determiner our, Size enormous, Shape striped, Material canvas, Purpose beach, then noun bag."],
+      ["roa-011", "clock", "[old, wooden, German, small, cuckoo, charming]", "charming small old German wooden cuckoo clock", ["charming small old german wooden cuckoo clock"], ["charming small old German wooden cuckoo clock", "old charming wooden small German cuckoo clock", "German charming old small cuckoo wooden clock", "small wooden old charming German cuckoo clock"], "Opinion charming, Size small, Age old, Origin German, Material wooden, Purpose cuckoo, then noun clock."],
+      ["roa-012", "shoes", "[running, new, white, three, expensive]", "three expensive new white running shoes", ["three expensive new white running shoe"], ["three expensive new white running shoes", "expensive three white new running shoes", "three running white new expensive shoes", "new three expensive running white shoes"], "Number three, Opinion expensive, Age new, Color white, Purpose running, then noun shoes."],
+      ["roa-013", "lamp", "[brass, tall, reading, old, lovely]", "lovely tall old brass reading lamp", ["lovely tall old brass reading"], ["lovely tall old brass reading lamp", "tall lovely brass old reading lamp", "old brass lovely reading tall lamp", "reading brass old tall lovely lamp"], "Opinion lovely, Size tall, Age old, Material brass, Purpose reading, then noun lamp."],
+      ["roa-014", "balloons", "[birthday, round, colorful, ten, shiny]", "ten shiny round colorful birthday balloons", ["ten shiny round colorful birthday balloon"], ["ten shiny round colorful birthday balloons", "shiny ten colorful round birthday balloons", "ten birthday colorful shiny round balloons", "round ten shiny birthday colorful balloons"], "Number ten, Opinion shiny, Shape round, Color colorful, Purpose birthday, then noun balloons."],
+      ["roa-015", "blanket", "[wool, cozy, red, old, camping, one]", "one cozy old red wool camping blanket", ["one cozy old red wool camping"], ["one cozy old red wool camping blanket", "cozy one red old camping wool blanket", "one camping wool red old cozy blanket", "red one cozy wool old camping blanket"], "Number one, Opinion cozy, Age old, Color red, Material wool, Purpose camping, then noun blanket."],
+      ["roa-016", "house", "[brick, old, large, beautiful, colonial, that]", "that beautiful large old colonial brick house", ["that beautiful large old colonial brick"], ["that beautiful large old colonial brick house", "that old beautiful brick large colonial house", "beautiful that colonial brick large old house", "that brick colonial old large beautiful house"], "Determiner that, Opinion beautiful, Size large, Age old, Origin colonial, Material brick, then noun house."],
+      ["roa-017", "hat", "[straw, floppy, yellow, beach, a]", "a floppy yellow straw beach hat", ["a floppy yellow straw beach"], ["a floppy yellow straw beach hat", "a beach straw yellow floppy hat", "floppy a straw beach yellow hat", "yellow a floppy beach straw hat"], "Determiner a, Shape floppy, Color yellow, Material straw, Purpose beach, then noun hat."],
+      ["roa-018", "plates", "[ceramic, dinner, round, six, white]", "six round white ceramic dinner plates", ["six round white ceramic dinner plate"], ["six round white ceramic dinner plates", "round six dinner white ceramic plates", "six ceramic white round dinner plates", "white six round dinner ceramic plates"], "Number six, Shape round, Color white, Material ceramic, Purpose dinner, then noun plates."],
+      ["roa-019", "dress", "[silk, long, blue, evening, elegant]", "elegant long blue silk evening dress", ["elegant long blue silk evening"], ["elegant long blue silk evening dress", "long elegant evening silk blue dress", "blue silk elegant long evening dress", "evening silk blue long elegant dress"], "Opinion elegant, Size long, Color blue, Material silk, Purpose evening, then noun dress."],
+      ["roa-020", "cups", "[paper, tiny, four, red, coffee]", "four tiny red paper coffee cups", ["four tiny red paper coffee cup"], ["four tiny red paper coffee cups", "tiny four coffee paper red cups", "four paper red tiny coffee cups", "red four tiny coffee paper cups"], "Number four, Size tiny, Color red, Material paper, Purpose coffee, then noun cups."],
+      ["roa-021", "train", "[steam, black, ancient, huge, amazing]", "amazing huge ancient black steam train", ["amazing huge ancient black steam"], ["amazing huge ancient black steam train", "huge amazing steam black ancient train", "black ancient amazing huge steam train", "steam black huge ancient amazing train"], "Opinion amazing, Size huge, Age ancient, Color black, Purpose steam, then noun train."],
+      ["roa-022", "ring", "[gold, tiny, wedding, antique, her]", "her tiny antique gold wedding ring", ["her tiny antique gold wedding"], ["her tiny antique gold wedding ring", "her wedding gold antique tiny ring", "tiny her gold wedding antique ring", "her antique tiny wedding gold ring"], "Determiner her, Size tiny, Age antique, Material gold, Purpose wedding, then noun ring."],
+      ["roa-023", "statues", "[marble, Greek, two, famous, ancient]", "two famous ancient Greek marble statues", ["two famous ancient greek marble statues", "two famous ancient Greek marble statue"], ["two famous ancient Greek marble statues", "famous two marble ancient Greek statues", "two Greek famous marble ancient statues", "ancient two famous Greek marble statues"], "Number two, Opinion famous, Age ancient, Origin Greek, Material marble, then noun statues."],
+      ["roa-024", "poster", "[movie, rectangular, old, colorful, one]", "one old rectangular colorful movie poster", ["one old rectangular colorful movie"], ["one old rectangular colorful movie poster", "old one movie colorful rectangular poster", "one colorful movie old rectangular poster", "rectangular one old movie colorful poster"], "Number one, Age old, Shape rectangular, Color colorful, Purpose movie, then noun poster."],
+      ["roa-025", "pencil", "[yellow, writing, long, wooden, sharp]", "sharp long yellow wooden writing pencil", ["sharp long yellow wooden writing"], ["sharp long yellow wooden writing pencil", "long sharp wooden yellow writing pencil", "yellow wooden sharp long writing pencil", "writing wooden yellow long sharp pencil"], "Opinion sharp, Size long, Color yellow, Material wooden, Purpose writing, then noun pencil."]
+    ].map(item => ({
+      id: item[0],
+      topic: "Royal Order",
+      modes: allModes,
+      prompt: "Put these words in the correct order to describe the noun “" + item[1] + "” using DNOSASCOMP: " + item[2],
+      answer: item[3],
+      alternates: item[4],
+      choices: item[5],
+      explanation: item[6]
+    }));
+
+    const adjectiveAdverbQuestions = [
+      ["aa-001", "Is the word <b>quietly</b> an adjective or an adverb? Joe speaks so <b>quietly</b> that I can barely hear him.", "adverb", "Quietly describes the verb speaks, so it is an adverb."],
+      ["aa-002", "Is the word <b>new</b> an adjective or an adverb? My <b>new</b> school friend, Daphne, drives a tow truck.", "adjective", "New describes the noun friend, so it is an adjective."],
+      ["aa-003", "Is the word <b>friendly</b> an adjective or an adverb? Alice's cat was <b>friendly</b> to all the mice.", "adjective", "Friendly describes the noun cat through the linking verb was, so it is an adjective."],
+      ["aa-004", "Is the word <b>carefully</b> an adjective or an adverb? The student <b>carefully</b> revised her essay.", "adverb", "Carefully describes how the student revised, so it is an adverb."],
+      ["aa-005", "Is the word <b>bright</b> an adjective or an adverb? The <b>bright</b> lantern glowed in the window.", "adjective", "Bright describes the noun lantern, so it is an adjective."],
+      ["aa-006", "Is the word <b>brightly</b> an adjective or an adverb? The lantern glowed <b>brightly</b> in the window.", "adverb", "Brightly describes the verb glowed, so it is an adverb."],
+      ["aa-007", "Is the word <b>daily</b> an adjective or an adverb? We read the announcements <b>daily</b>.", "adverb", "Daily tells how often we read, so it modifies the verb read and is an adverb."],
+      ["aa-008", "Is the word <b>daily</b> an adjective or an adverb? The <b>daily</b> announcements were short.", "adjective", "Daily describes the noun announcements, so it is an adjective."],
+      ["aa-009", "Is the word <b>hard</b> an adjective or an adverb? The team worked <b>hard</b> before the final.", "adverb", "Hard describes the verb worked, so it is an adverb."],
+      ["aa-010", "Is the word <b>hard</b> an adjective or an adverb? The test had a <b>hard</b> question.", "adjective", "Hard describes the noun question, so it is an adjective."],
+      ["aa-011", "Is the word <b>fast</b> an adjective or an adverb? The <b>fast</b> runner crossed the finish line.", "adjective", "Fast describes the noun runner, so it is an adjective."],
+      ["aa-012", "Is the word <b>fast</b> an adjective or an adverb? The runner moved <b>fast</b>.", "adverb", "Fast describes the verb moved, so it is an adverb."],
+      ["aa-013", "Is the word <b>serious</b> an adjective or an adverb? The principal gave a <b>serious</b> warning.", "adjective", "Serious describes the noun warning, so it is an adjective."],
+      ["aa-014", "Is the word <b>seriously</b> an adjective or an adverb? Please take the instructions <b>seriously</b>.", "adverb", "Seriously describes the verb take, so it is an adverb."],
+      ["aa-015", "Is the word <b>calm</b> an adjective or an adverb? Her voice sounded <b>calm</b> during the speech.", "adjective", "Calm describes the noun voice through the linking verb sounded, so it is an adjective."],
+      ["aa-016", "Is the word <b>calmly</b> an adjective or an adverb? She answered the question <b>calmly</b>.", "adverb", "Calmly describes how she answered, so it is an adverb."],
+      ["aa-017", "Is the word <b>early</b> an adjective or an adverb? We arrived <b>early</b> for the assembly.", "adverb", "Early describes when we arrived, so it modifies the verb arrived and is an adverb."],
+      ["aa-018", "Is the word <b>early</b> an adjective or an adverb? The <b>early</b> bus was crowded.", "adjective", "Early describes the noun bus, so it is an adjective."],
+      ["aa-019", "Is the word <b>neatly</b> an adjective or an adverb? The notes were written <b>neatly</b>.", "adverb", "Neatly describes the verb phrase were written, so it is an adverb."],
+      ["aa-020", "Is the word <b>neat</b> an adjective or an adverb? The <b>neat</b> notes helped me study.", "adjective", "Neat describes the noun notes, so it is an adjective."],
+      ["aa-021", "Is the word <b>there</b> an adjective or an adverb? Put your backpack <b>there</b>.", "adverb", "There tells where to put the backpack, so it modifies the verb put and is an adverb."],
+      ["aa-022", "Is the word <b>blue</b> an adjective or an adverb? The <b>blue</b> folder holds my essays.", "adjective", "Blue describes the noun folder, so it is an adjective."],
+      ["aa-023", "Is the word <b>almost</b> an adjective or an adverb? We are <b>almost</b> finished.", "adverb", "Almost modifies the adjective finished, so it is an adverb."],
+      ["aa-024", "Is the word <b>very</b> an adjective or an adverb? The chapter was <b>very</b> suspenseful.", "adverb", "Very modifies the adjective suspenseful, so it is an adverb."],
+      ["aa-025", "Is the word <b>suspenseful</b> an adjective or an adverb? The chapter was very <b>suspenseful</b>.", "adjective", "Suspenseful describes the noun chapter through the linking verb was, so it is an adjective."],
+      ["aa-026", "Is the word <b>yesterday</b> an adjective or an adverb? I finished the draft <b>yesterday</b>.", "adverb", "Yesterday tells when I finished, so it modifies the verb finished and is an adverb."],
+      ["aa-027", "Is the word <b>clear</b> an adjective or an adverb? The teacher gave <b>clear</b> directions.", "adjective", "Clear describes the noun directions, so it is an adjective."],
+      ["aa-028", "Is the word <b>clearly</b> an adjective or an adverb? The teacher explained the directions <b>clearly</b>.", "adverb", "Clearly describes how the teacher explained, so it is an adverb."],
+      ["aa-029", "Is the word <b>upstairs</b> an adjective or an adverb? The class met <b>upstairs</b>.", "adverb", "Upstairs tells where the class met, so it modifies the verb met and is an adverb."],
+      ["aa-030", "Is the word <b>honest</b> an adjective or an adverb? An <b>honest</b> answer is better than a perfect one.", "adjective", "Honest describes the noun answer, so it is an adjective."]
+    ].map(item => ({
+      id: item[0],
+      topic: "Adjective or Adverb",
+      modes: allModes,
+      prompt: item[1],
+      answer: item[2],
+      choices: item[2] === "adjective" ? ["adjective", "adverb", "noun", "verb"] : ["adverb", "adjective", "noun", "verb"],
+      explanation: item[3]
+    }));
+
+    const modifierQuestions = [
+      ["mod-001", "Which word is being described or modified by <b>friendly</b>? Alice's cat was <b>friendly</b> to all the mice in the house.", "cat", ["cat", "mice", "house", "all"], "Friendly describes the cat, even though it comes after the linking verb was."],
+      ["mod-002", "Which word is being described or modified by <b>quietly</b>? Joe speaks so <b>quietly</b> that I can barely hear him.", "speaks", ["speaks", "Joe", "hear", "him"], "Quietly modifies the verb speaks by telling how Joe speaks."],
+      ["mod-003", "Which word is being described or modified by <b>new</b>? My <b>new</b> school friend, Daphne, drives a tow truck.", "friend", ["friend", "school", "Daphne", "truck"], "New describes the noun friend."],
+      ["mod-004", "Which word is being described or modified by <b>tow</b>? Daphne drives a <b>tow</b> truck.", "truck", ["truck", "Daphne", "drives", "a"], "Tow tells what kind of truck, so it describes truck."],
+      ["mod-005", "Which word is being described or modified by <b>carefully</b>? Mia <b>carefully</b> opened the old map.", "opened", ["opened", "Mia", "map", "old"], "Carefully modifies the verb opened by telling how Mia opened the map."],
+      ["mod-006", "Which word is being described or modified by <b>old</b>? Mia carefully opened the <b>old</b> map.", "map", ["map", "opened", "Mia", "carefully"], "Old describes the noun map."],
+      ["mod-007", "Which word is being described or modified by <b>brightly</b>? Stars shone <b>brightly</b> above the camp.", "shone", ["shone", "Stars", "camp", "above"], "Brightly modifies the verb shone."],
+      ["mod-008", "Which word is being described or modified by <b>bright</b>? The <b>bright</b> stars shone above the camp.", "stars", ["stars", "shone", "camp", "above"], "Bright describes the noun stars."],
+      ["mod-009", "Which word is being described or modified by <b>very</b>? The ending was <b>very</b> surprising.", "surprising", ["surprising", "ending", "was", "The"], "Very modifies the adjective surprising."],
+      ["mod-010", "Which word is being described or modified by <b>surprising</b>? The ending was very <b>surprising</b>.", "ending", ["ending", "very", "was", "The"], "Surprising describes the noun ending through the linking verb was."],
+      ["mod-011", "Which word is being described or modified by <b>quickly</b>? The ferry moved <b>quickly</b> across the water.", "moved", ["moved", "ferry", "water", "across"], "Quickly modifies the verb moved."],
+      ["mod-012", "Which word is being described or modified by <b>rough</b>? The boat crossed the <b>rough</b> sea.", "sea", ["sea", "boat", "crossed", "The"], "Rough describes the noun sea."],
+      ["mod-013", "Which word is being described or modified by <b>nearly</b>? We were <b>nearly</b> ready for the quiz.", "ready", ["ready", "We", "quiz", "were"], "Nearly modifies the adjective ready."],
+      ["mod-014", "Which word is being described or modified by <b>brave</b>? The <b>brave</b> character helped his sister.", "character", ["character", "helped", "sister", "his"], "Brave describes the noun character."],
+      ["mod-015", "Which word is being described or modified by <b>patiently</b>? The tutor waited <b>patiently</b> for an answer.", "waited", ["waited", "tutor", "answer", "for"], "Patiently modifies the verb waited."],
+      ["mod-016", "Which word is being described or modified by <b>crowded</b>? The <b>crowded</b> hallway made us late.", "hallway", ["hallway", "made", "us", "late"], "Crowded describes the noun hallway."],
+      ["mod-017", "Which word is being described or modified by <b>late</b>? The crowded hallway made us <b>late</b>.", "us", ["us", "hallway", "made", "crowded"], "Late describes the pronoun us after the verb made."],
+      ["mod-018", "Which word is being described or modified by <b>extremely</b>? The paragraph was <b>extremely</b> confusing.", "confusing", ["confusing", "paragraph", "was", "The"], "Extremely modifies the adjective confusing."],
+      ["mod-019", "Which word is being described or modified by <b>confusing</b>? The paragraph was extremely <b>confusing</b>.", "paragraph", ["paragraph", "extremely", "was", "The"], "Confusing describes the noun paragraph."],
+      ["mod-020", "Which word is being described or modified by <b>silently</b>? Mahmoud moved <b>silently</b> through the hallway.", "moved", ["moved", "Mahmoud", "hallway", "through"], "Silently modifies the verb moved."],
+      ["mod-021", "Which word is being described or modified by <b>dangerous</b>? The family made a <b>dangerous</b> journey.", "journey", ["journey", "family", "made", "The"], "Dangerous describes the noun journey."],
+      ["mod-022", "Which word is being described or modified by <b>upstairs</b>? The students studied <b>upstairs</b>.", "studied", ["studied", "students", "The", "upstairs"], "Upstairs modifies the verb studied by telling where."],
+      ["mod-023", "Which word is being described or modified by <b>clear</b>? The directions seemed <b>clear</b> after the example.", "directions", ["directions", "seemed", "example", "after"], "Clear describes the noun directions through the linking verb seemed."],
+      ["mod-024", "Which word is being described or modified by <b>eagerly</b>? Isabel listened <b>eagerly</b> for news.", "listened", ["listened", "Isabel", "news", "for"], "Eagerly modifies the verb listened."],
+      ["mod-025", "Which word is being described or modified by <b>American</b>? Josef hoped to reach an <b>American</b> port.", "port", ["port", "Josef", "hoped", "reach"], "American describes the noun port."]
+    ].map(item => ({
+      id: item[0],
+      topic: "Modifiers",
+      modes: allModes,
+      prompt: item[1],
+      answer: item[2],
+      choices: item[3],
+      explanation: item[4]
+    }));
+
+    const refugeeQuestions = [
+      ["ref-001", "Who are the three main child protagonists in <i>Refugee</i>?", "Josef, Isabel, and Mahmoud", ["josef isabel mahmoud", "josef, isabel, mahmoud"], ["Josef, Isabel, and Mahmoud", "Ruthie, Lito, and Waleed", "Aaron, Amara, and Ivan", "Rachel, Fidel, and Hana"], "The novel follows Josef from Germany, Isabel from Cuba, and Mahmoud from Syria."],
+      ["ref-002", "Josef's story begins in which country?", "Germany", [], ["Germany", "Cuba", "Syria", "Mexico"], "Josef is a Jewish boy living in Nazi Germany in 1938."],
+      ["ref-003", "Isabel's story begins in which country?", "Cuba", [], ["Cuba", "Germany", "Syria", "France"], "Isabel and her family flee Cuba in 1994."],
+      ["ref-004", "Mahmoud's story begins in which country?", "Syria", [], ["Syria", "Cuba", "Germany", "Canada"], "Mahmoud and his family flee the war in Syria in 2015."],
+      ["ref-005", "What ship does Josef's family board?", "the St. Louis", ["st louis", "the st louis", "ms st louis"], ["the St. Louis", "the Titanic", "the Santa Maria", "the Queen Mary"], "Josef's family boards the MS St. Louis hoping to reach Cuba."],
+      ["ref-006", "Why does Josef's family leave Germany?", "to escape Nazi persecution", ["escape nazi persecution", "to escape the nazis", "because they are jewish and unsafe"], ["to escape Nazi persecution", "to find gold", "to visit relatives for vacation", "to join a sports team"], "Josef's family is Jewish, and Nazi violence makes Germany unsafe for them."],
+      ["ref-007", "Why does Isabel's family leave Cuba?", "to seek safety and freedom in the United States", ["to seek freedom", "to go to the united states", "to reach miami"], ["to seek safety and freedom in the United States", "to attend a concert", "to escape a snowstorm", "to visit Germany"], "Isabel's family risks the sea because conditions in Cuba are desperate and they hope for freedom."],
+      ["ref-008", "Why does Mahmoud's family leave Syria?", "to escape war and violence", ["escape war", "to escape the war", "because of war"], ["to escape war and violence", "to take a vacation", "to find a lost pet", "to join a school club"], "Their home is no longer safe because of the Syrian civil war."],
+      ["ref-009", "Which character is connected to the 1938 timeline?", "Josef", [], ["Josef", "Isabel", "Mahmoud", "Ivan"], "Josef's plot is set in 1938 during the rise of Nazi Germany."],
+      ["ref-010", "Which character is connected to the 1994 timeline?", "Isabel", [], ["Isabel", "Josef", "Mahmoud", "Waleed"], "Isabel's story takes place during Cuba's 1994 refugee crisis."],
+      ["ref-011", "Which character is connected to the 2015 timeline?", "Mahmoud", [], ["Mahmoud", "Josef", "Isabel", "Ruthie"], "Mahmoud's story happens during the Syrian refugee crisis in 2015."],
+      ["ref-012", "What is one major theme of <i>Refugee</i>?", "the courage and suffering of people forced to flee their homes", ["courage", "refugees need help", "people forced to flee their homes", "survival and hope"], ["the courage and suffering of people forced to flee their homes", "winning a school election", "the importance of becoming famous", "how sports solve every problem"], "The book shows the danger, courage, fear, and hope involved in refugee journeys."],
+      ["ref-013", "What object is especially important to Isabel because it connects to music and her identity?", "her trumpet", ["trumpet", "the trumpet"], ["her trumpet", "a diary", "a gold ring", "a camera"], "Isabel's trumpet connects to her love of music, family, and Cuban identity."],
+      ["ref-014", "Who is Josef's younger sister?", "Ruthie", [], ["Ruthie", "Amara", "Hana", "Laila"], "Ruthie is Josef's little sister."],
+      ["ref-015", "Who is Mahmoud's younger brother?", "Waleed", [], ["Waleed", "Ivan", "Josef", "Lito"], "Waleed is Mahmoud's younger brother."],
+      ["ref-016", "Who is Isabel's friend who travels with her family?", "Ivan", [], ["Ivan", "Josef", "Waleed", "Aaron"], "Ivan and his family join Isabel's family on the dangerous boat trip."],
+      ["ref-017", "What does Mahmoud learn about being visible?", "Sometimes being seen is necessary to get help.", ["being seen can get help", "sometimes you must be visible", "visibility can matter"], ["Sometimes being seen is necessary to get help.", "Being invisible always keeps everyone safe.", "Only adults should ask for help.", "No one notices refugees."], "Mahmoud realizes that staying invisible can also mean being ignored."],
+      ["ref-018", "What is the main structure of <i>Refugee</i>?", "three alternating refugee stories from different times", ["three alternating stories", "alternating stories"], ["three alternating refugee stories from different times", "one diary written in order by Josef", "a collection of unrelated poems", "a fantasy story in one kingdom"], "The novel alternates among Josef, Isabel, and Mahmoud."],
+      ["ref-019", "What connects the three main stories?", "families fleeing danger and searching for safety", ["refugees searching for safety", "fleeing danger", "families seeking safety"], ["families fleeing danger and searching for safety", "students preparing for the same test", "athletes training for one race", "neighbors planning a party"], "All three stories center on refugee families trying to survive and find safety."],
+      ["ref-020", "Which body of water is important in Isabel's journey?", "the Straits of Florida", ["straits of florida", "florida straits", "the ocean between cuba and florida"], ["the Straits of Florida", "the Nile River", "the English Channel", "the Great Lakes"], "Isabel's family crosses the dangerous water between Cuba and Florida."],
+      ["ref-021", "What happens to many passengers on the St. Louis when countries refuse them entry?", "they are forced to return to Europe", ["forced to return to europe", "sent back to europe"], ["they are forced to return to Europe", "they all settle in Cuba immediately", "they fly to Syria", "they win a prize"], "The refusal of safe entry creates a tragic return for many passengers."],
+      ["ref-022", "What does Lito eventually reveal about his past?", "he had been connected to turning away Jewish refugees on the St. Louis", ["he turned away jewish refugees", "he was connected to the st louis"], ["he had been connected to turning away Jewish refugees on the St. Louis", "he invented the trumpet", "he was Mahmoud's teacher", "he owned the St. Louis"], "Lito's past connects Isabel's story to Josef's, showing how history echoes."],
+      ["ref-023", "What quality do Josef, Isabel, and Mahmoud all show?", "courage", [], ["courage", "selfishness", "laziness", "carelessness"], "Each protagonist shows courage while facing fear, loss, and uncertainty."],
+      ["ref-024", "What message does <i>Refugee</i> suggest about history?", "history can repeat when people ignore suffering", ["history repeats", "people must learn from history", "history can repeat"], ["history can repeat when people ignore suffering", "history never affects the present", "only one country has refugees", "the past is always simple"], "The three timelines show repeated patterns of fear, rejection, and the need for compassion."],
+      ["ref-025", "In <i>Refugee</i>, what is a refugee?", "a person forced to leave home to escape danger or persecution", ["person forced to leave home", "someone forced to flee danger", "a person fleeing danger"], ["a person forced to leave home to escape danger or persecution", "a tourist on vacation", "a person who dislikes school", "a ship captain"], "The novel focuses on people who must flee because home is unsafe."],
+      ["ref-026", "Who is Josef's father?", "Aaron Landau", ["Aaron", "Josef's father"], ["Aaron Landau", "Lito", "Fidel Castro", "Waleed"], "Aaron Landau is Josef's father, and his trauma after imprisonment deeply affects the family."],
+      ["ref-027", "Who is Josef's mother?", "Rachel Landau", ["Rachel", "Josef's mother"], ["Rachel Landau", "Teresa", "Fatima", "Ruthie"], "Rachel Landau is Josef and Ruthie's mother."],
+      ["ref-028", "What happens to Josef's father before the family leaves Germany?", "he is taken to a concentration camp", ["taken to a concentration camp", "sent to Dachau", "he is imprisoned"], ["he is taken to a concentration camp", "he wins a scholarship", "he becomes a ship captain", "he moves to Miami first"], "Aaron is imprisoned by the Nazis, which leaves him frightened and changed."],
+      ["ref-029", "Who is Isabel's father?", "Geraldo Fernandez", ["Geraldo", "Papi", "Isabel's father"], ["Geraldo Fernandez", "Aaron Landau", "Youssef Bishara", "Luis Castillo"], "Geraldo, often called Papi, is Isabel's father."],
+      ["ref-030", "Who is Isabel's mother?", "Teresa Fernandez", ["Teresa", "Mami", "Isabel's mother"], ["Teresa Fernandez", "Rachel Landau", "Fatima Bishara", "Ruthie Landau"], "Teresa, Isabel's mother, is pregnant during the family's journey."],
+      ["ref-031", "Who is Isabel's grandfather?", "Lito", ["Mariano", "Abuelo", "grandfather"], ["Lito", "Aaron", "Youssef", "Waleed"], "Lito is Isabel's grandfather, and his memories connect to the St. Louis."],
+      ["ref-032", "Who is Ivan's father?", "Luis Castillo", ["Luis", "Ivan's father"], ["Luis Castillo", "Geraldo Fernandez", "Aaron Landau", "Khalid"], "Luis Castillo is Ivan's father and a police officer in Cuba."],
+      ["ref-033", "Who is Ivan's older brother?", "Señor Castillo", ["Senor Castillo", "Ivan's brother"], ["Señor Castillo", "Waleed", "Khalid", "Josef"], "Señor Castillo is Ivan's older brother and joins the boat journey."],
+      ["ref-034", "What happens to Ivan during the trip to Florida?", "he is killed by sharks", ["killed by sharks", "he dies after a shark attack", "shark attack"], ["he is killed by sharks", "he reaches Miami first", "he returns to Cuba safely", "he becomes captain of the St. Louis"], "Ivan dies during the dangerous crossing, showing the high cost of the journey."],
+      ["ref-035", "Who is Mahmoud's father?", "Youssef Bishara", ["Youssef", "Mahmoud's father"], ["Youssef Bishara", "Geraldo Fernandez", "Aaron Landau", "Luis Castillo"], "Youssef Bishara is Mahmoud's father."],
+      ["ref-036", "Who is Mahmoud's mother?", "Fatima Bishara", ["Fatima", "Mahmoud's mother"], ["Fatima Bishara", "Rachel Landau", "Teresa Fernandez", "Hana"], "Fatima Bishara is Mahmoud's mother."],
+      ["ref-037", "Who is Mahmoud's baby sister?", "Hana", ["Hana Bishara", "baby sister"], ["Hana", "Ruthie", "Isabel", "Amara"], "Hana is Mahmoud's infant sister."],
+      ["ref-038", "What happens to Hana during Mahmoud's sea crossing?", "she is given to another boat to save her", ["given to another boat", "passed to another boat", "sent with another family"], ["she is given to another boat to save her", "she stays safely at home", "she boards the St. Louis", "she moves to Cuba"], "Mahmoud's family makes a heartbreaking choice so Hana has a chance to survive."],
+      ["ref-039", "Who is Mahmoud's younger brother who becomes quiet after trauma?", "Waleed", [], ["Waleed", "Ivan", "Josef", "Lito"], "Waleed becomes emotionally withdrawn after experiencing war and danger."],
+      ["ref-040", "Who is Mahmoud's little sister who is reunited with the family near the end?", "Hana", [], ["Hana", "Ruthie", "Rachel", "Teresa"], "Hana is separated from the family and later reunited with them."],
+      ["ref-041", "Who is Ruthie in relation to Josef?", "his sister", ["Josef's sister", "younger sister"], ["his sister", "his mother", "his friend from Cuba", "his ship captain"], "Ruthie is Josef's younger sister."],
+      ["ref-042", "What brave choice does Josef make for his family near the end of his story?", "he sacrifices himself so Ruthie can live", ["sacrifices himself for Ruthie", "chooses to save Ruthie", "lets Ruthie survive"], ["he sacrifices himself so Ruthie can live", "he abandons Ruthie", "he buys a new trumpet", "he sails to Syria"], "Josef's final choice helps Ruthie survive."],
+      ["ref-043", "Who is revealed to be an older survivor connected to Josef's family?", "Ruthie", ["older Ruthie", "Josef's sister Ruthie"], ["Ruthie", "Ivan", "Lito", "Hana"], "Older Ruthie appears in Mahmoud's timeline, linking the stories."],
+      ["ref-044", "Which character is connected to music and wants to count Cuban rhythm?", "Isabel", [], ["Isabel", "Josef", "Mahmoud", "Ruthie"], "Isabel's love of music is a major part of her identity."],
+      ["ref-045", "Which character tries to protect his brother by staying unnoticed in Aleppo?", "Mahmoud", [], ["Mahmoud", "Ivan", "Josef", "Lito"], "Mahmoud often tries to stay invisible to avoid danger."],
+      ["ref-046", "Which character struggles after being released from Dachau?", "Aaron Landau", ["Aaron", "Josef's father"], ["Aaron Landau", "Geraldo Fernandez", "Lito", "Waleed"], "Aaron's fear after Dachau shows the emotional damage caused by Nazi persecution."],
+      ["ref-047", "Which minor character is the ship captain who tries to help St. Louis passengers?", "Captain Schroeder", ["Schroeder", "Gustav Schroeder", "Captain Gustav Schroeder"], ["Captain Schroeder", "Luis Castillo", "Fidel Castro", "Youssef Bishara"], "Captain Schroeder is portrayed as trying to find safety for the Jewish passengers."],
+      ["ref-048", "Which character is Isabel's newborn baby brother?", "Mariano", ["baby Mariano", "Isabel's brother"], ["Mariano", "Waleed", "Josef", "Ivan"], "Teresa gives birth to Mariano during the family's flight."],
+      ["ref-049", "Which character is associated with Cuba's government and appears as a powerful political figure?", "Fidel Castro", ["Castro"], ["Fidel Castro", "Captain Schroeder", "Aaron Landau", "Josef Landau"], "Fidel Castro is the Cuban leader during Isabel's 1994 timeline."],
+      ["ref-050", "Which character gives Isabel gasoline for the boat after she trades her trumpet?", "Lito", ["Isabel's grandfather", "grandfather"], ["Lito", "Mahmoud", "Ruthie", "Captain Schroeder"], "Lito helps the family leave, and Isabel gives up her trumpet to help make the journey possible."],
+      ["ref-051", "Which character is Josef's best friend who appears early in the Germany timeline?", "Klaus", [], ["Klaus", "Ivan", "Waleed", "Mariano"], "Klaus appears in Josef's early life in Germany before the family flees."],
+      ["ref-052", "Which character is Mahmoud's classmate and friend from Aleppo?", "Khalid", [], ["Khalid", "Klaus", "Ivan", "Luis"], "Khalid is connected to Mahmoud's life in Syria before the journey."],
+      ["ref-053", "Why is Ruthie's survival important to the novel's structure?", "she connects Josef's timeline to Mahmoud's timeline", ["connects Josef and Mahmoud", "links the timelines", "connects the stories"], ["she connects Josef's timeline to Mahmoud's timeline", "she pilots Isabel's boat", "she writes every chapter", "she starts the Cuban protests"], "Ruthie's later appearance helps show how refugee stories across history are connected."],
+      ["ref-054", "What does Isabel's family hope to reach?", "Miami", ["Florida", "the United States", "America"], ["Miami", "Berlin", "Aleppo", "Havana"], "Isabel's family hopes to reach Miami, Florida."],
+      ["ref-055", "What does Mahmoud's family hope to reach?", "Germany", [], ["Germany", "Cuba", "Mexico", "Canada"], "Mahmoud's family travels toward Germany for safety."],
+      ["ref-056", "What does Josef's family hope to reach first?", "Cuba", [], ["Cuba", "Syria", "Canada", "Turkey"], "Josef's family boards the St. Louis hoping to enter Cuba."],
+      ["ref-057", "Which character is most directly connected to the phrase 'invisible' in the novel?", "Mahmoud", [], ["Mahmoud", "Isabel", "Josef", "Captain Schroeder"], "Mahmoud thinks about whether it is safer to be invisible or necessary to be seen."],
+      ["ref-058", "Which character's mother gives birth during the journey?", "Isabel", [], ["Isabel", "Josef", "Mahmoud", "Ruthie"], "Isabel's mother, Teresa, gives birth during the dangerous trip to Florida."],
+      ["ref-059", "Which character's story includes Kristallnacht?", "Josef", [], ["Josef", "Isabel", "Mahmoud", "Ivan"], "Josef's Germany timeline includes Nazi violence against Jewish people, including Kristallnacht."],
+      ["ref-060", "Which character's story includes the Syrian civil war?", "Mahmoud", [], ["Mahmoud", "Josef", "Isabel", "Lito"], "Mahmoud's family flees the Syrian civil war."]
+    ].map(item => ({
+      id: item[0],
+      topic: "Refugee",
+      modes: allModes,
+      prompt: item[1],
+      answer: item[2],
+      alternates: item[3],
+      choices: item[4],
+      explanation: item[5]
+    }));
+
+    const vocabularyQuestions = [
+      ["vocab-001", "What does <b>persecution</b> mean?", "unfair or cruel treatment because of identity or beliefs", ["cruel treatment because of identity", "unfair treatment", "cruel treatment"], ["unfair or cruel treatment because of identity or beliefs", "a peaceful celebration", "a type of boat", "a short poem"], "Persecution is mistreatment aimed at people because of who they are or what they believe."],
+      ["vocab-002", "What does <b>refugee</b> mean?", "a person forced to flee home for safety", ["person forced to flee", "someone forced to leave home", "a person forced to leave home"], ["a person forced to flee home for safety", "a person taking a vacation", "a local guide", "a government building"], "A refugee leaves home because staying would be dangerous."],
+      ["vocab-003", "What does <b>asylum</b> mean in a refugee context?", "protection given by another country", ["protection", "safe protection in another country"], ["protection given by another country", "a school assignment", "a musical instrument", "a type of weather"], "Asylum is safety or protection granted to someone fleeing danger."],
+      ["vocab-004", "What does <b>desperate</b> mean?", "feeling urgent need or hopelessness", ["hopeless", "urgent and hopeless", "feeling hopeless"], ["feeling urgent need or hopelessness", "very relaxed", "quietly amused", "perfectly planned"], "Desperate people feel they badly need help or have few choices left."],
+      ["vocab-005", "What does <b>oppression</b> mean?", "unjust control or harsh treatment of people", ["unjust control", "harsh treatment", "unfair control"], ["unjust control or harsh treatment of people", "a funny mistake", "a kind invitation", "a grammar rule"], "Oppression is unfair power used to control or harm a group."],
+      ["vocab-006", "What does <b>dictator</b> mean?", "a ruler with total power", ["ruler with total power", "an absolute ruler"], ["a ruler with total power", "a person who fixes boats", "a type of sentence", "a helpful neighbor"], "A dictator controls a country with little or no democratic limit."],
+      ["vocab-007", "What does <b>deport</b> mean?", "to force someone to leave a country", ["force someone to leave a country", "send out of a country"], ["to force someone to leave a country", "to write a paragraph", "to repair a ship", "to speak softly"], "To deport someone is to remove that person from a country by official order."],
+      ["vocab-008", "What does <b>treacherous</b> mean?", "dangerous and unpredictable", ["dangerous", "dangerous and risky", "unpredictably dangerous"], ["dangerous and unpredictable", "bright and cheerful", "easy to memorize", "perfectly safe"], "A treacherous journey or sea is full of danger."],
+      ["vocab-009", "What does <b>confiscate</b> mean?", "to take something away by authority", ["take away", "take by authority", "to seize"], ["to take something away by authority", "to decorate something", "to ask politely", "to explain clearly"], "Authorities confiscate something when they seize it or take it away."],
+      ["vocab-010", "What does <b>chaos</b> mean?", "complete disorder or confusion", ["disorder", "confusion", "complete confusion"], ["complete disorder or confusion", "a careful plan", "a quiet library", "a clear answer"], "Chaos means things are disorganized, confusing, or out of control."],
+      ["vocab-011", "What does <b>resilience</b> mean?", "the ability to recover after difficulty", ["ability to recover", "recovering after difficulty", "bouncing back"], ["the ability to recover after difficulty", "the fear of water", "a list of chapters", "a kind of boat"], "Resilience means continuing or recovering after hardship."],
+      ["vocab-012", "What does <b>empathy</b> mean?", "the ability to understand another person's feelings", ["understanding others feelings", "understand another person's feelings", "understanding another person"], ["the ability to understand another person's feelings", "a loud argument", "a secret code", "a type of adjective"], "Empathy helps readers understand what others experience and feel."],
+      ["vocab-013", "What does <b>theme</b> mean in literature?", "a message or central idea in a text", ["message", "central idea", "main message"], ["a message or central idea in a text", "the name of every character", "a comma rule", "the page number"], "A theme is an important message or idea developed by a story."],
+      ["vocab-014", "What does <b>setting</b> mean in literature?", "the time and place of a story", ["time and place", "where and when a story happens"], ["the time and place of a story", "the final sentence", "the conflict only", "a character's nickname"], "Setting tells when and where events happen."],
+      ["vocab-015", "What does <b>protagonist</b> mean?", "a main character in a story", ["main character", "the main character"], ["a main character in a story", "the story's title", "a grammar mistake", "a repeated sound"], "A protagonist is a main character whose experiences are central to the plot."],
+      ["vocab-016", "What does <b>antagonist</b> mean?", "a person or force that opposes a main character", ["opposes the main character", "opposing force"], ["a person or force that opposes a main character", "the time and place", "a type of ship", "a happy memory"], "An antagonist creates conflict by opposing a protagonist."],
+      ["vocab-017", "What does <b>conflict</b> mean in literature?", "a struggle or problem in a story", ["struggle", "problem", "story problem"], ["a struggle or problem in a story", "a list of adjectives", "a dictionary entry", "a repeated sound"], "Conflict is the central problem or struggle characters face."],
+      ["vocab-018", "What does <b>perspective</b> mean?", "a way of seeing or understanding something", ["point of view", "way of seeing something"], ["a way of seeing or understanding something", "a type of punctuation", "a boat engine", "a school lunch"], "Perspective is how a person views events, people, or ideas."],
+      ["vocab-019", "What does <b>trauma</b> mean?", "deep emotional harm after a frightening or painful experience", ["emotional harm", "deep emotional harm", "harm after a frightening experience"], ["deep emotional harm after a frightening or painful experience", "a funny nickname", "a grammar worksheet", "a small celebration"], "Trauma can affect how characters think, feel, and act after danger."],
+      ["vocab-020", "What does <b>humanitarian</b> mean?", "focused on helping people and reducing suffering", ["helping people", "reducing suffering", "focused on helping others"], ["focused on helping people and reducing suffering", "focused only on money", "related to spelling rules", "made of wood"], "Humanitarian actions are meant to protect people and reduce suffering."]
+    ].map(item => ({
+      id: item[0],
+      topic: "Vocabulary",
+      modes: allModes,
+      prompt: item[1],
+      answer: item[2],
+      alternates: item[3],
+      choices: item[4],
+      explanation: item[5]
+    }));
 
     const questions = [
-      {
-        id: "roa-001",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “dog” using DNOSASCOMP: [blue, fuzzy, old, favorite, toy, childhood, my, two]",
-        answer: "my two favorite old blue childhood fuzzy toy dog",
-        alternates: ["my two favorite old blue childhood fuzzy toy"],
-        choices: [
-          "my two favorite old blue childhood fuzzy toy dog",
-          "two my old favorite blue fuzzy childhood toy dog",
-          "my favorite two blue old toy fuzzy childhood dog",
-          "blue fuzzy old favorite toy childhood my two dog"
-        ],
-        explanation: "Correct order: Determiner my, Number two, Opinion favorite, Age old, Color blue, Origin childhood, Material fuzzy, Purpose toy, then noun dog."
-      },
-      {
-        id: "roa-002",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “table”: [wooden, old, round, the, beautiful, dining]",
-        answer: "the beautiful old round wooden dining table",
-        alternates: ["the beautiful old round wooden dining"],
-        choices: [
-          "the beautiful old round wooden dining table",
-          "the old beautiful wooden round dining table",
-          "beautiful the round old dining wooden table",
-          "the dining wooden round old beautiful table"
-        ],
-        explanation: "Determiner the comes first, then Opinion beautiful, Age old, Shape round, Material wooden, Purpose dining, then noun table."
-      },
-      {
-        id: "roa-003",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “vase”: [glass, three, tiny, antique, blue, Japanese]",
-        answer: "three tiny antique blue Japanese glass vases",
-        alternates: ["three tiny antique blue japanese glass vase", "three tiny antique blue Japanese glass vase"],
-        choices: [
-          "three tiny antique blue Japanese glass vases",
-          "tiny three blue antique glass Japanese vases",
-          "Japanese three antique tiny blue glass vases",
-          "three glass tiny Japanese antique blue vases"
-        ],
-        explanation: "Number three, Size tiny, Age antique, Color blue, Origin Japanese, Material glass, then noun vases."
-      },
-      {
-        id: "roa-004",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “jacket”: [leather, black, stylish, new, my, motorcycle]",
-        answer: "my stylish new black leather motorcycle jacket",
-        alternates: ["my stylish new black leather motorcycle"],
-        choices: [
-          "my stylish new black leather motorcycle jacket",
-          "my new stylish leather black motorcycle jacket",
-          "stylish my black new motorcycle leather jacket",
-          "my motorcycle leather black new stylish jacket"
-        ],
-        explanation: "Determiner my, Opinion stylish, Age new, Color black, Material leather, Purpose motorcycle, then noun jacket."
-      },
-      {
-        id: "roa-005",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “boxes”: [cardboard, square, several, large, brown, shipping]",
-        answer: "several large square brown cardboard shipping boxes",
-        alternates: ["several large square brown cardboard shipping box"],
-        choices: [
-          "several large square brown cardboard shipping boxes",
-          "large several brown square shipping cardboard boxes",
-          "several shipping cardboard brown square large boxes",
-          "brown several large cardboard square shipping boxes"
-        ],
-        explanation: "Number several, Size large, Shape square, Color brown, Material cardboard, Purpose shipping, then noun boxes."
-      },
-      {
-        id: "roa-006",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “car”: [red, Italian, sleek, sports, new, a]",
-        answer: "a sleek new red Italian sports car",
-        alternates: ["a sleek new red italian sports car"],
-        choices: [
-          "a sleek new red Italian sports car",
-          "a new sleek Italian red sports car",
-          "red a sleek sports new Italian car",
-          "a sports Italian red new sleek car"
-        ],
-        explanation: "Determiner a, Opinion sleek, Age new, Color red, Origin Italian, Purpose sports, then noun car."
-      },
-      {
-        id: "roa-007",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “cookies”: [warm, chocolate, delicious, twelve, small]",
-        answer: "twelve delicious small warm chocolate cookies",
-        alternates: ["twelve delicious small warm chocolate cookie"],
-        choices: [
-          "twelve delicious small warm chocolate cookies",
-          "delicious twelve chocolate small warm cookies",
-          "warm small twelve delicious chocolate cookies",
-          "twelve chocolate delicious warm small cookies"
-        ],
-        explanation: "Number twelve, Opinion delicious, Size small, Age warm, Material chocolate, then noun cookies."
-      },
-      {
-        id: "roa-008",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “chair”: [green, comfortable, plastic, little, classroom, that]",
-        answer: "that comfortable little green plastic classroom chair",
-        alternates: ["that comfortable little green plastic classroom"],
-        choices: [
-          "that comfortable little green plastic classroom chair",
-          "comfortable that little classroom plastic green chair",
-          "that green comfortable plastic little classroom chair",
-          "classroom that plastic green little comfortable chair"
-        ],
-        explanation: "Determiner that, Opinion comfortable, Size little, Color green, Material plastic, Purpose classroom, then noun chair."
-      },
-      {
-        id: "roa-009",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “mirrors”: [oval, silver, two, elegant, French]",
-        answer: "two elegant oval silver French mirrors",
-        alternates: ["two elegant oval silver french mirrors", "two elegant oval silver French mirror"],
-        choices: [
-          "two elegant oval silver French mirrors",
-          "elegant two French oval silver mirrors",
-          "two silver elegant French oval mirrors",
-          "French two elegant silver oval mirrors"
-        ],
-        explanation: "Number two, Opinion elegant, Shape oval, Color silver, Origin French, then noun mirrors."
-      },
-      {
-        id: "roa-010",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “bag”: [canvas, beach, enormous, striped, our]",
-        answer: "our enormous striped canvas beach bag",
-        alternates: ["our enormous striped canvas beach"],
-        choices: [
-          "our enormous striped canvas beach bag",
-          "our striped enormous beach canvas bag",
-          "enormous our canvas striped beach bag",
-          "our beach canvas striped enormous bag"
-        ],
-        explanation: "Determiner our, Size enormous, Shape striped, Material canvas, Purpose beach, then noun bag."
-      },
-      {
-        id: "roa-011",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “clock”: [old, wooden, German, small, cuckoo, charming]",
-        answer: "charming small old German wooden cuckoo clock",
-        alternates: ["charming small old german wooden cuckoo clock"],
-        choices: [
-          "charming small old German wooden cuckoo clock",
-          "old charming wooden small German cuckoo clock",
-          "German charming old small cuckoo wooden clock",
-          "small wooden old charming German cuckoo clock"
-        ],
-        explanation: "Opinion charming, Size small, Age old, Origin German, Material wooden, Purpose cuckoo, then noun clock."
-      },
-      {
-        id: "roa-012",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “shoes”: [running, new, white, three, expensive]",
-        answer: "three expensive new white running shoes",
-        alternates: ["three expensive new white running shoe"],
-        choices: [
-          "three expensive new white running shoes",
-          "expensive three white new running shoes",
-          "three running white new expensive shoes",
-          "new three expensive running white shoes"
-        ],
-        explanation: "Number three, Opinion expensive, Age new, Color white, Purpose running, then noun shoes."
-      },
-      {
-        id: "roa-013",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “lamp”: [brass, tall, reading, old, lovely]",
-        answer: "lovely tall old brass reading lamp",
-        alternates: ["lovely tall old brass reading"],
-        choices: [
-          "lovely tall old brass reading lamp",
-          "tall lovely brass old reading lamp",
-          "old brass lovely reading tall lamp",
-          "reading brass old tall lovely lamp"
-        ],
-        explanation: "Opinion lovely, Size tall, Age old, Material brass, Purpose reading, then noun lamp."
-      },
-      {
-        id: "roa-014",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “balloons”: [birthday, round, colorful, ten, shiny]",
-        answer: "ten shiny round colorful birthday balloons",
-        alternates: ["ten shiny round colorful birthday balloon"],
-        choices: [
-          "ten shiny round colorful birthday balloons",
-          "shiny ten colorful round birthday balloons",
-          "ten birthday colorful shiny round balloons",
-          "round ten shiny birthday colorful balloons"
-        ],
-        explanation: "Number ten, Opinion shiny, Shape round, Color colorful, Purpose birthday, then noun balloons."
-      },
-      {
-        id: "roa-015",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “blanket”: [wool, cozy, red, old, camping, one]",
-        answer: "one cozy old red wool camping blanket",
-        alternates: ["one cozy old red wool camping"],
-        choices: [
-          "one cozy old red wool camping blanket",
-          "cozy one red old camping wool blanket",
-          "one camping wool red old cozy blanket",
-          "red one cozy wool old camping blanket"
-        ],
-        explanation: "Number one, Opinion cozy, Age old, Color red, Material wool, Purpose camping, then noun blanket."
-      },
-      {
-        id: "roa-016",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “house”: [brick, old, large, beautiful, colonial, that]",
-        answer: "that beautiful large old colonial brick house",
-        alternates: ["that beautiful large old colonial brick"],
-        choices: [
-          "that beautiful large old colonial brick house",
-          "that old beautiful brick large colonial house",
-          "beautiful that colonial brick large old house",
-          "that brick colonial old large beautiful house"
-        ],
-        explanation: "Determiner that, Opinion beautiful, Size large, Age old, Origin colonial, Material brick, then noun house."
-      },
-      {
-        id: "roa-017",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “hat”: [straw, floppy, yellow, beach, a]",
-        answer: "a floppy yellow straw beach hat",
-        alternates: ["a floppy yellow straw beach"],
-        choices: [
-          "a floppy yellow straw beach hat",
-          "a beach straw yellow floppy hat",
-          "floppy a straw beach yellow hat",
-          "yellow a floppy beach straw hat"
-        ],
-        explanation: "Determiner a, Shape floppy, Color yellow, Material straw, Purpose beach, then noun hat."
-      },
-      {
-        id: "roa-018",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “plates”: [ceramic, dinner, round, six, white]",
-        answer: "six round white ceramic dinner plates",
-        alternates: ["six round white ceramic dinner plate"],
-        choices: [
-          "six round white ceramic dinner plates",
-          "round six dinner white ceramic plates",
-          "six ceramic white round dinner plates",
-          "white six round dinner ceramic plates"
-        ],
-        explanation: "Number six, Shape round, Color white, Material ceramic, Purpose dinner, then noun plates."
-      },
-      {
-        id: "roa-019",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “dress”: [silk, long, blue, evening, elegant]",
-        answer: "elegant long blue silk evening dress",
-        alternates: ["elegant long blue silk evening"],
-        choices: [
-          "elegant long blue silk evening dress",
-          "long elegant evening silk blue dress",
-          "blue silk elegant long evening dress",
-          "evening silk blue long elegant dress"
-        ],
-        explanation: "Opinion elegant, Size long, Color blue, Material silk, Purpose evening, then noun dress."
-      },
-      {
-        id: "roa-020",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “cups”: [paper, tiny, four, red, coffee]",
-        answer: "four tiny red paper coffee cups",
-        alternates: ["four tiny red paper coffee cup"],
-        choices: [
-          "four tiny red paper coffee cups",
-          "tiny four coffee paper red cups",
-          "four paper red tiny coffee cups",
-          "red four tiny coffee paper cups"
-        ],
-        explanation: "Number four, Size tiny, Color red, Material paper, Purpose coffee, then noun cups."
-      },
-      {
-        id: "roa-021",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “train”: [steam, black, ancient, huge, amazing]",
-        answer: "amazing huge ancient black steam train",
-        alternates: ["amazing huge ancient black steam"],
-        choices: [
-          "amazing huge ancient black steam train",
-          "huge amazing steam black ancient train",
-          "black ancient amazing huge steam train",
-          "steam black huge ancient amazing train"
-        ],
-        explanation: "Opinion amazing, Size huge, Age ancient, Color black, Purpose steam, then noun train."
-      },
-      {
-        id: "roa-022",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “ring”: [gold, tiny, wedding, antique, her]",
-        answer: "her tiny antique gold wedding ring",
-        alternates: ["her tiny antique gold wedding"],
-        choices: [
-          "her tiny antique gold wedding ring",
-          "her wedding gold antique tiny ring",
-          "tiny her gold wedding antique ring",
-          "her antique tiny wedding gold ring"
-        ],
-        explanation: "Determiner her, Size tiny, Age antique, Material gold, Purpose wedding, then noun ring."
-      },
-      {
-        id: "roa-023",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “statues”: [marble, Greek, two, famous, ancient]",
-        answer: "two famous ancient Greek marble statues",
-        alternates: ["two famous ancient greek marble statues", "two famous ancient Greek marble statue"],
-        choices: [
-          "two famous ancient Greek marble statues",
-          "famous two marble ancient Greek statues",
-          "two Greek famous marble ancient statues",
-          "ancient two famous Greek marble statues"
-        ],
-        explanation: "Number two, Opinion famous, Age ancient, Origin Greek, Material marble, then noun statues."
-      },
-      {
-        id: "roa-024",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “poster”: [movie, rectangular, old, colorful, one]",
-        answer: "one old rectangular colorful movie poster",
-        alternates: ["one old rectangular colorful movie"],
-        choices: [
-          "one old rectangular colorful movie poster",
-          "old one movie colorful rectangular poster",
-          "one colorful movie old rectangular poster",
-          "rectangular one old movie colorful poster"
-        ],
-        explanation: "Number one, Age old, Shape rectangular, Color colorful, Purpose movie, then noun poster."
-      },
-      {
-        id: "roa-025",
-        topic: "Royal Order",
-        modes: allModes,
-        prompt: "Put these words in the correct order to describe the noun “pencil”: [yellow, writing, long, wooden, sharp]",
-        answer: "sharp long yellow wooden writing pencil",
-        alternates: ["sharp long yellow wooden writing"],
-        choices: [
-          "sharp long yellow wooden writing pencil",
-          "long sharp wooden yellow writing pencil",
-          "yellow wooden sharp long writing pencil",
-          "writing wooden yellow long sharp pencil"
-        ],
-        explanation: "Opinion sharp, Size long, Color yellow, Material wooden, Purpose writing, then noun pencil."
-      },
-
-      {
-        id: "aa-001",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>quietly</b> an adjective or an adverb? Joe speaks so <b>quietly</b> that I can barely hear him.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "verb"],
-        explanation: "Quietly describes the verb speaks, so it is an adverb."
-      },
-      {
-        id: "aa-002",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>new</b> an adjective or an adverb? My <b>new</b> school friend, Daphne, drives a tow truck.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "preposition"],
-        explanation: "New describes the noun friend, so it is an adjective."
-      },
-      {
-        id: "aa-003",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>friendly</b> an adjective or an adverb? Alice's cat was <b>friendly</b> to all the mice.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "conjunction"],
-        explanation: "Friendly describes the noun cat through the linking verb was, so it is an adjective."
-      },
-      {
-        id: "aa-004",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>carefully</b> an adjective or an adverb? The student <b>carefully</b> revised her essay.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "pronoun"],
-        explanation: "Carefully describes how the student revised, so it is an adverb."
-      },
-      {
-        id: "aa-005",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>bright</b> an adjective or an adverb? The <b>bright</b> lantern glowed in the window.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "article"],
-        explanation: "Bright describes the noun lantern, so it is an adjective."
-      },
-      {
-        id: "aa-006",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>brightly</b> an adjective or an adverb? The lantern glowed <b>brightly</b> in the window.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "article"],
-        explanation: "Brightly describes the verb glowed, so it is an adverb."
-      },
-      {
-        id: "aa-007",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>daily</b> an adjective or an adverb? We read the announcements <b>daily</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "interjection"],
-        explanation: "Daily tells how often we read, so it modifies the verb read and is an adverb."
-      },
-      {
-        id: "aa-008",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>daily</b> an adjective or an adverb? The <b>daily</b> announcements were short.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "pronoun"],
-        explanation: "Daily describes the noun announcements, so it is an adjective."
-      },
-      {
-        id: "aa-009",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>hard</b> an adjective or an adverb? The team worked <b>hard</b> before the final.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "article"],
-        explanation: "Hard describes the verb worked, so it is an adverb."
-      },
-      {
-        id: "aa-010",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>hard</b> an adjective or an adverb? The test had a <b>hard</b> question.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "preposition"],
-        explanation: "Hard describes the noun question, so it is an adjective."
-      },
-      {
-        id: "aa-011",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>fast</b> an adjective or an adverb? The <b>fast</b> runner crossed the finish line.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "noun"],
-        explanation: "Fast describes the noun runner, so it is an adjective."
-      },
-      {
-        id: "aa-012",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>fast</b> an adjective or an adverb? The runner moved <b>fast</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "article"],
-        explanation: "Fast describes the verb moved, so it is an adverb."
-      },
-      {
-        id: "aa-013",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>serious</b> an adjective or an adverb? The principal gave a <b>serious</b> warning.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "conjunction"],
-        explanation: "Serious describes the noun warning, so it is an adjective."
-      },
-      {
-        id: "aa-014",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>seriously</b> an adjective or an adverb? Please take the instructions <b>seriously</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "pronoun"],
-        explanation: "Seriously describes the verb take, so it is an adverb."
-      },
-      {
-        id: "aa-015",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>calm</b> an adjective or an adverb? Her voice sounded <b>calm</b> during the speech.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "noun", "verb"],
-        explanation: "Calm describes the noun voice through the linking verb sounded, so it is an adjective."
-      },
-      {
-        id: "aa-016",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>calmly</b> an adjective or an adverb? She answered the question <b>calmly</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "article"],
-        explanation: "Calmly describes how she answered, so it is an adverb."
-      },
-      {
-        id: "aa-017",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>early</b> an adjective or an adverb? We arrived <b>early</b> for the assembly.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "verb", "noun"],
-        explanation: "Early describes when we arrived, so it modifies the verb arrived and is an adverb."
-      },
-      {
-        id: "aa-018",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>early</b> an adjective or an adverb? The <b>early</b> bus was crowded.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "noun", "preposition"],
-        explanation: "Early describes the noun bus, so it is an adjective."
-      },
-      {
-        id: "aa-019",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>neatly</b> an adjective or an adverb? The notes were written <b>neatly</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "verb", "article"],
-        explanation: "Neatly describes the verb phrase were written, so it is an adverb."
-      },
-      {
-        id: "aa-020",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>neat</b> an adjective or an adverb? The <b>neat</b> notes helped me study.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "noun", "verb"],
-        explanation: "Neat describes the noun notes, so it is an adjective."
-      },
-      {
-        id: "aa-021",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>there</b> an adjective or an adverb? Put your backpack <b>there</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "article"],
-        explanation: "There tells where to put the backpack, so it modifies the verb put and is an adverb."
-      },
-      {
-        id: "aa-022",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>blue</b> an adjective or an adverb? The <b>blue</b> folder holds my essays.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "preposition"],
-        explanation: "Blue describes the noun folder, so it is an adjective."
-      },
-      {
-        id: "aa-023",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>almost</b> an adjective or an adverb? We are <b>almost</b> finished.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "conjunction"],
-        explanation: "Almost modifies the adjective finished, so it is an adverb."
-      },
-      {
-        id: "aa-024",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>very</b> an adjective or an adverb? The chapter was <b>very</b> suspenseful.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "verb", "noun"],
-        explanation: "Very modifies the adjective suspenseful, so it is an adverb."
-      },
-      {
-        id: "aa-025",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>suspenseful</b> an adjective or an adverb? The chapter was very <b>suspenseful</b>.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "noun", "article"],
-        explanation: "Suspenseful describes the noun chapter through the linking verb was, so it is an adjective."
-      },
-      {
-        id: "aa-026",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>yesterday</b> an adjective or an adverb? I finished the draft <b>yesterday</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "pronoun"],
-        explanation: "Yesterday tells when I finished, so it modifies the verb finished and is an adverb."
-      },
-      {
-        id: "aa-027",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>clear</b> an adjective or an adverb? The teacher gave <b>clear</b> directions.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "noun"],
-        explanation: "Clear describes the noun directions, so it is an adjective."
-      },
-      {
-        id: "aa-028",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>clearly</b> an adjective or an adverb? The teacher explained the directions <b>clearly</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "noun", "article"],
-        explanation: "Clearly describes how the teacher explained, so it is an adverb."
-      },
-      {
-        id: "aa-029",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>upstairs</b> an adjective or an adverb? The class met <b>upstairs</b>.",
-        answer: "adverb",
-        choices: ["adverb", "adjective", "verb", "conjunction"],
-        explanation: "Upstairs tells where the class met, so it modifies the verb met and is an adverb."
-      },
-      {
-        id: "aa-030",
-        topic: "Adjective or Adverb",
-        modes: allModes,
-        prompt: "Is the word <b>honest</b> an adjective or an adverb? An <b>honest</b> answer is better than a perfect one.",
-        answer: "adjective",
-        choices: ["adjective", "adverb", "verb", "preposition"],
-        explanation: "Honest describes the noun answer, so it is an adjective."
-      },
-
-      {
-        id: "mod-001",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>friendly</b>? Alice's cat was <b>friendly</b> to all the mice in the house.",
-        answer: "cat",
-        choices: ["cat", "mice", "house", "all"],
-        explanation: "Friendly describes the cat, even though it comes after the linking verb was."
-      },
-      {
-        id: "mod-002",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>quietly</b>? Joe speaks so <b>quietly</b> that I can barely hear him.",
-        answer: "speaks",
-        choices: ["speaks", "Joe", "hear", "him"],
-        explanation: "Quietly modifies the verb speaks by telling how Joe speaks."
-      },
-      {
-        id: "mod-003",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>new</b>? My <b>new</b> school friend, Daphne, drives a tow truck.",
-        answer: "friend",
-        choices: ["friend", "school", "Daphne", "truck"],
-        explanation: "New describes the noun friend."
-      },
-      {
-        id: "mod-004",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>tow</b>? Daphne drives a <b>tow</b> truck.",
-        answer: "truck",
-        choices: ["truck", "Daphne", "drives", "a"],
-        explanation: "Tow tells what kind of truck, so it describes truck."
-      },
-      {
-        id: "mod-005",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>carefully</b>? Mia <b>carefully</b> opened the old map.",
-        answer: "opened",
-        choices: ["opened", "Mia", "map", "old"],
-        explanation: "Carefully modifies the verb opened by telling how Mia opened the map."
-      },
-      {
-        id: "mod-006",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>old</b>? Mia carefully opened the <b>old</b> map.",
-        answer: "map",
-        choices: ["map", "opened", "Mia", "carefully"],
-        explanation: "Old describes the noun map."
-      },
-      {
-        id: "mod-007",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>brightly</b>? Stars shone <b>brightly</b> above the camp.",
-        answer: "shone",
-        choices: ["shone", "Stars", "camp", "above"],
-        explanation: "Brightly modifies the verb shone."
-      },
-      {
-        id: "mod-008",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>bright</b>? The <b>bright</b> stars shone above the camp.",
-        answer: "stars",
-        choices: ["stars", "shone", "camp", "above"],
-        explanation: "Bright describes the noun stars."
-      },
-      {
-        id: "mod-009",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>very</b>? The ending was <b>very</b> surprising.",
-        answer: "surprising",
-        choices: ["surprising", "ending", "was", "The"],
-        explanation: "Very modifies the adjective surprising."
-      },
-      {
-        id: "mod-010",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>surprising</b>? The ending was very <b>surprising</b>.",
-        answer: "ending",
-        choices: ["ending", "very", "was", "The"],
-        explanation: "Surprising describes the noun ending through the linking verb was."
-      },
-      {
-        id: "mod-011",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>quickly</b>? The ferry moved <b>quickly</b> across the water.",
-        answer: "moved",
-        choices: ["moved", "ferry", "water", "across"],
-        explanation: "Quickly modifies the verb moved."
-      },
-      {
-        id: "mod-012",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>rough</b>? The boat crossed the <b>rough</b> sea.",
-        answer: "sea",
-        choices: ["sea", "boat", "crossed", "The"],
-        explanation: "Rough describes the noun sea."
-      },
-      {
-        id: "mod-013",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>nearly</b>? We were <b>nearly</b> ready for the quiz.",
-        answer: "ready",
-        choices: ["ready", "We", "quiz", "were"],
-        explanation: "Nearly modifies the adjective ready."
-      },
-      {
-        id: "mod-014",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>brave</b>? The <b>brave</b> character helped his sister.",
-        answer: "character",
-        choices: ["character", "helped", "sister", "his"],
-        explanation: "Brave describes the noun character."
-      },
-      {
-        id: "mod-015",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>patiently</b>? The tutor waited <b>patiently</b> for an answer.",
-        answer: "waited",
-        choices: ["waited", "tutor", "answer", "for"],
-        explanation: "Patiently modifies the verb waited."
-      },
-      {
-        id: "mod-016",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>crowded</b>? The <b>crowded</b> hallway made us late.",
-        answer: "hallway",
-        choices: ["hallway", "made", "us", "late"],
-        explanation: "Crowded describes the noun hallway."
-      },
-      {
-        id: "mod-017",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>late</b>? The crowded hallway made us <b>late</b>.",
-        answer: "us",
-        choices: ["us", "hallway", "made", "crowded"],
-        explanation: "Late describes the pronoun us after the verb made."
-      },
-      {
-        id: "mod-018",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>extremely</b>? The paragraph was <b>extremely</b> confusing.",
-        answer: "confusing",
-        choices: ["confusing", "paragraph", "was", "The"],
-        explanation: "Extremely modifies the adjective confusing."
-      },
-      {
-        id: "mod-019",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>confusing</b>? The paragraph was extremely <b>confusing</b>.",
-        answer: "paragraph",
-        choices: ["paragraph", "extremely", "was", "The"],
-        explanation: "Confusing describes the noun paragraph."
-      },
-      {
-        id: "mod-020",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>silently</b>? Mahmoud moved <b>silently</b> through the hallway.",
-        answer: "moved",
-        choices: ["moved", "Mahmoud", "hallway", "through"],
-        explanation: "Silently modifies the verb moved."
-      },
-      {
-        id: "mod-021",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>dangerous</b>? The family made a <b>dangerous</b> journey.",
-        answer: "journey",
-        choices: ["journey", "family", "made", "The"],
-        explanation: "Dangerous describes the noun journey."
-      },
-      {
-        id: "mod-022",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>upstairs</b>? The students studied <b>upstairs</b>.",
-        answer: "studied",
-        choices: ["studied", "students", "The", "upstairs"],
-        explanation: "Upstairs modifies the verb studied by telling where."
-      },
-      {
-        id: "mod-023",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>clear</b>? The directions seemed <b>clear</b> after the example.",
-        answer: "directions",
-        choices: ["directions", "seemed", "example", "after"],
-        explanation: "Clear describes the noun directions through the linking verb seemed."
-      },
-      {
-        id: "mod-024",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>eagerly</b>? Isabel listened <b>eagerly</b> for news.",
-        answer: "listened",
-        choices: ["listened", "Isabel", "news", "for"],
-        explanation: "Eagerly modifies the verb listened."
-      },
-      {
-        id: "mod-025",
-        topic: "Modifiers",
-        modes: allModes,
-        prompt: "Which word is being described or modified by <b>American</b>? Josef hoped to reach an <b>American</b> port.",
-        answer: "port",
-        choices: ["port", "Josef", "hoped", "reach"],
-        explanation: "American describes the noun port."
-      },
-
-      {
-        id: "ref-001",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Who are the three main child protagonists in <i>Refugee</i>?",
-        answer: "Josef, Isabel, and Mahmoud",
-        alternates: ["josef isabel mahmoud", "josef, isabel, mahmoud"],
-        choices: ["Josef, Isabel, and Mahmoud", "Ruthie, Lito, and Waleed", "Aaron, Amara, and Ivan", "Rachel, Fidel, and Hana"],
-        explanation: "The novel follows Josef from Germany, Isabel from Cuba, and Mahmoud from Syria."
-      },
-      {
-        id: "ref-002",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Josef's story begins in which country?",
-        answer: "Germany",
-        choices: ["Germany", "Cuba", "Syria", "Mexico"],
-        explanation: "Josef is a Jewish boy living in Nazi Germany in 1938."
-      },
-      {
-        id: "ref-003",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Isabel's story begins in which country?",
-        answer: "Cuba",
-        choices: ["Cuba", "Germany", "Syria", "France"],
-        explanation: "Isabel and her family flee Cuba in 1994."
-      },
-      {
-        id: "ref-004",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Mahmoud's story begins in which country?",
-        answer: "Syria",
-        choices: ["Syria", "Cuba", "Germany", "Canada"],
-        explanation: "Mahmoud and his family flee the war in Syria in 2015."
-      },
-      {
-        id: "ref-005",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What ship does Josef's family board?",
-        answer: "the St. Louis",
-        alternates: ["st louis", "the st louis", "ms st louis"],
-        choices: ["the St. Louis", "the Titanic", "the Santa Maria", "the Queen Mary"],
-        explanation: "Josef's family boards the MS St. Louis hoping to reach Cuba."
-      },
-      {
-        id: "ref-006",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Why does Josef's family leave Germany?",
-        answer: "to escape Nazi persecution",
-        alternates: ["escape nazi persecution", "to escape the nazis", "because they are jewish and unsafe"],
-        choices: ["to escape Nazi persecution", "to find gold", "to visit relatives for vacation", "to join a sports team"],
-        explanation: "Josef's family is Jewish, and Nazi violence makes Germany unsafe for them."
-      },
-      {
-        id: "ref-007",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Why does Isabel's family leave Cuba?",
-        answer: "to seek safety and freedom in the United States",
-        alternates: ["to seek freedom", "to go to the united states", "to reach miami"],
-        choices: ["to seek safety and freedom in the United States", "to attend a concert", "to escape a snowstorm", "to visit Germany"],
-        explanation: "Isabel's family risks the sea because conditions in Cuba are desperate and they hope for freedom."
-      },
-      {
-        id: "ref-008",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Why does Mahmoud's family leave Syria?",
-        answer: "to escape war and violence",
-        alternates: ["escape war", "to escape the war", "because of war"],
-        choices: ["to escape war and violence", "to take a vacation", "to find a lost pet", "to join a school club"],
-        explanation: "Their home is no longer safe because of the Syrian civil war."
-      },
-      {
-        id: "ref-009",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Which character is connected to the 1938 timeline?",
-        answer: "Josef",
-        choices: ["Josef", "Isabel", "Mahmoud", "Ivan"],
-        explanation: "Josef's plot is set in 1938 during the rise of Nazi Germany."
-      },
-      {
-        id: "ref-010",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Which character is connected to the 1994 timeline?",
-        answer: "Isabel",
-        choices: ["Isabel", "Josef", "Mahmoud", "Waleed"],
-        explanation: "Isabel's story takes place during Cuba's 1994 refugee crisis."
-      },
-      {
-        id: "ref-011",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Which character is connected to the 2015 timeline?",
-        answer: "Mahmoud",
-        choices: ["Mahmoud", "Josef", "Isabel", "Ruthie"],
-        explanation: "Mahmoud's story happens during the Syrian refugee crisis in 2015."
-      },
-      {
-        id: "ref-012",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What is one major theme of <i>Refugee</i>?",
-        answer: "the courage and suffering of people forced to flee their homes",
-        alternates: ["courage", "refugees need help", "people forced to flee their homes", "survival and hope"],
-        choices: [
-          "the courage and suffering of people forced to flee their homes",
-          "winning a school election",
-          "the importance of becoming famous",
-          "how sports solve every problem"
-        ],
-        explanation: "The book shows the danger, courage, fear, and hope involved in refugee journeys."
-      },
-      {
-        id: "ref-013",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What object is especially important to Isabel because it connects to music and her identity?",
-        answer: "her trumpet",
-        alternates: ["trumpet", "the trumpet"],
-        choices: ["her trumpet", "a diary", "a gold ring", "a camera"],
-        explanation: "Isabel's trumpet connects to her love of music, family, and Cuban identity."
-      },
-      {
-        id: "ref-014",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Who is Josef's younger sister?",
-        answer: "Ruthie",
-        choices: ["Ruthie", "Amara", "Hana", "Laila"],
-        explanation: "Ruthie is Josef's little sister."
-      },
-      {
-        id: "ref-015",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Who is Mahmoud's younger brother?",
-        answer: "Waleed",
-        choices: ["Waleed", "Ivan", "Josef", "Lito"],
-        explanation: "Waleed is Mahmoud's younger brother."
-      },
-      {
-        id: "ref-016",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Who is Isabel's friend who travels with her family?",
-        answer: "Ivan",
-        choices: ["Ivan", "Josef", "Waleed", "Aaron"],
-        explanation: "Ivan and his family join Isabel's family on the dangerous boat trip."
-      },
-      {
-        id: "ref-017",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What does Mahmoud learn about being visible?",
-        answer: "Sometimes being seen is necessary to get help.",
-        alternates: ["being seen can get help", "sometimes you must be visible", "visibility can matter"],
-        choices: [
-          "Sometimes being seen is necessary to get help.",
-          "Being invisible always keeps everyone safe.",
-          "Only adults should ask for help.",
-          "No one notices refugees."
-        ],
-        explanation: "Mahmoud realizes that staying invisible can also mean being ignored."
-      },
-      {
-        id: "ref-018",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What is the main structure of <i>Refugee</i>?",
-        answer: "three alternating refugee stories from different times",
-        alternates: ["three alternating stories", "alternating stories"],
-        choices: [
-          "three alternating refugee stories from different times",
-          "one diary written in order by Josef",
-          "a collection of unrelated poems",
-          "a fantasy story in one kingdom"
-        ],
-        explanation: "The novel alternates among Josef, Isabel, and Mahmoud."
-      },
-      {
-        id: "ref-019",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What connects the three main stories?",
-        answer: "families fleeing danger and searching for safety",
-        alternates: ["refugees searching for safety", "fleeing danger", "families seeking safety"],
-        choices: [
-          "families fleeing danger and searching for safety",
-          "students preparing for the same test",
-          "athletes training for one race",
-          "neighbors planning a party"
-        ],
-        explanation: "All three stories center on refugee families trying to survive and find safety."
-      },
-      {
-        id: "ref-020",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "Which body of water is important in Isabel's journey?",
-        answer: "the Straits of Florida",
-        alternates: ["straits of florida", "florida straits", "the ocean between cuba and florida"],
-        choices: ["the Straits of Florida", "the Nile River", "the English Channel", "the Great Lakes"],
-        explanation: "Isabel's family crosses the dangerous water between Cuba and Florida."
-      },
-      {
-        id: "ref-021",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What happens to many passengers on the St. Louis when countries refuse them entry?",
-        answer: "they are forced to return to Europe",
-        alternates: ["forced to return to europe", "sent back to europe"],
-        choices: ["they are forced to return to Europe", "they all settle in Cuba immediately", "they fly to Syria", "they win a prize"],
-        explanation: "The refusal of safe entry creates a tragic return for many passengers."
-      },
-      {
-        id: "ref-022",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What does Lito eventually reveal about his past?",
-        answer: "he had been connected to turning away Jewish refugees on the St. Louis",
-        alternates: ["he turned away jewish refugees", "he was connected to the st louis"],
-        choices: [
-          "he had been connected to turning away Jewish refugees on the St. Louis",
-          "he invented the trumpet",
-          "he was Mahmoud's teacher",
-          "he owned the St. Louis"
-        ],
-        explanation: "Lito's past connects Isabel's story to Josef's, showing how history echoes."
-      },
-      {
-        id: "ref-023",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What quality do Josef, Isabel, and Mahmoud all show?",
-        answer: "courage",
-        choices: ["courage", "selfishness", "laziness", "carelessness"],
-        explanation: "Each protagonist shows courage while facing fear, loss, and uncertainty."
-      },
-      {
-        id: "ref-024",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "What message does <i>Refugee</i> suggest about history?",
-        answer: "history can repeat when people ignore suffering",
-        alternates: ["history repeats", "people must learn from history", "history can repeat"],
-        choices: [
-          "history can repeat when people ignore suffering",
-          "history never affects the present",
-          "only one country has refugees",
-          "the past is always simple"
-        ],
-        explanation: "The three timelines show repeated patterns of fear, rejection, and the need for compassion."
-      },
-      {
-        id: "ref-025",
-        topic: "Refugee",
-        modes: allModes,
-        prompt: "In <i>Refugee</i>, what is a refugee?",
-        answer: "a person forced to leave home to escape danger or persecution",
-        alternates: ["person forced to leave home", "someone forced to flee danger", "a person fleeing danger"],
-        choices: [
-          "a person forced to leave home to escape danger or persecution",
-          "a tourist on vacation",
-          "a person who dislikes school",
-          "a ship captain"
-        ],
-        explanation: "The novel focuses on people who must flee because home is unsafe."
-      },
-
-      {
-        id: "vocab-001",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>persecution</b> mean?",
-        answer: "unfair or cruel treatment because of identity or beliefs",
-        alternates: ["cruel treatment because of identity", "unfair treatment", "cruel treatment"],
-        choices: [
-          "unfair or cruel treatment because of identity or beliefs",
-          "a peaceful celebration",
-          "a type of boat",
-          "a short poem"
-        ],
-        explanation: "Persecution is mistreatment aimed at people because of who they are or what they believe."
-      },
-      {
-        id: "vocab-002",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>refugee</b> mean?",
-        answer: "a person forced to flee home for safety",
-        alternates: ["person forced to flee", "someone forced to leave home", "a person forced to leave home"],
-        choices: ["a person forced to flee home for safety", "a person taking a vacation", "a local guide", "a government building"],
-        explanation: "A refugee leaves home because staying would be dangerous."
-      },
-      {
-        id: "vocab-003",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>asylum</b> mean in a refugee context?",
-        answer: "protection given by another country",
-        alternates: ["protection", "safe protection in another country"],
-        choices: ["protection given by another country", "a school assignment", "a musical instrument", "a type of weather"],
-        explanation: "Asylum is safety or protection granted to someone fleeing danger."
-      },
-      {
-        id: "vocab-004",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>desperate</b> mean?",
-        answer: "feeling urgent need or hopelessness",
-        alternates: ["hopeless", "urgent and hopeless", "feeling hopeless"],
-        choices: ["feeling urgent need or hopelessness", "very relaxed", "quietly amused", "perfectly planned"],
-        explanation: "Desperate people feel they badly need help or have few choices left."
-      },
-      {
-        id: "vocab-005",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>oppression</b> mean?",
-        answer: "unjust control or harsh treatment of people",
-        alternates: ["unjust control", "harsh treatment", "unfair control"],
-        choices: ["unjust control or harsh treatment of people", "a funny mistake", "a kind invitation", "a grammar rule"],
-        explanation: "Oppression is unfair power used to control or harm a group."
-      },
-      {
-        id: "vocab-006",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>dictator</b> mean?",
-        answer: "a ruler with total power",
-        alternates: ["ruler with total power", "an absolute ruler"],
-        choices: ["a ruler with total power", "a person who fixes boats", "a type of sentence", "a helpful neighbor"],
-        explanation: "A dictator controls a country with little or no democratic limit."
-      },
-      {
-        id: "vocab-007",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>deport</b> mean?",
-        answer: "to force someone to leave a country",
-        alternates: ["force someone to leave a country", "send out of a country"],
-        choices: ["to force someone to leave a country", "to write a paragraph", "to repair a ship", "to speak softly"],
-        explanation: "To deport someone is to remove that person from a country by official order."
-      },
-      {
-        id: "vocab-008",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>treacherous</b> mean?",
-        answer: "dangerous and unpredictable",
-        alternates: ["dangerous", "dangerous and risky", "unpredictably dangerous"],
-        choices: ["dangerous and unpredictable", "bright and cheerful", "easy to memorize", "perfectly safe"],
-        explanation: "A treacherous journey or sea is full of danger."
-      },
-      {
-        id: "vocab-009",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>confiscate</b> mean?",
-        answer: "to take something away by authority",
-        alternates: ["take away", "take by authority", "to seize"],
-        choices: ["to take something away by authority", "to decorate something", "to ask politely", "to explain clearly"],
-        explanation: "Authorities confiscate something when they seize it or take it away."
-      },
-      {
-        id: "vocab-010",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>chaos</b> mean?",
-        answer: "complete disorder or confusion",
-        alternates: ["disorder", "confusion", "complete confusion"],
-        choices: ["complete disorder or confusion", "a careful plan", "a quiet library", "a clear answer"],
-        explanation: "Chaos means things are disorganized, confusing, or out of control."
-      },
-      {
-        id: "vocab-011",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>resilience</b> mean?",
-        answer: "the ability to recover after difficulty",
-        alternates: ["ability to recover", "recovering after difficulty", "bouncing back"],
-        choices: ["the ability to recover after difficulty", "the fear of water", "a list of chapters", "a kind of boat"],
-        explanation: "Resilience means continuing or recovering after hardship."
-      },
-      {
-        id: "vocab-012",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>empathy</b> mean?",
-        answer: "the ability to understand another person's feelings",
-        alternates: ["understanding others feelings", "understand another person's feelings", "understanding another person"],
-        choices: ["the ability to understand another person's feelings", "a loud argument", "a secret code", "a type of adjective"],
-        explanation: "Empathy helps readers understand what others experience and feel."
-      },
-      {
-        id: "vocab-013",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>theme</b> mean in literature?",
-        answer: "a message or central idea in a text",
-        alternates: ["message", "central idea", "main message"],
-        choices: ["a message or central idea in a text", "the name of every character", "a comma rule", "the page number"],
-        explanation: "A theme is an important message or idea developed by a story."
-      },
-      {
-        id: "vocab-014",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>setting</b> mean in literature?",
-        answer: "the time and place of a story",
-        alternates: ["time and place", "where and when a story happens"],
-        choices: ["the time and place of a story", "the final sentence", "the conflict only", "a character's nickname"],
-        explanation: "Setting tells when and where events happen."
-      },
-      {
-        id: "vocab-015",
-        topic: "Vocabulary",
-        modes: allModes,
-        prompt: "What does <b>protagonist</b> mean?",
-        answer: "a main character in a story",
-        alternates: ["main character", "the main character"],
-        choices: ["a main character in a story", "the story's title", "a grammar mistake", "a repeated sound"],
-        explanation: "A protagonist is a main character whose experiences are central to the plot."
-      }
+      ...royalQuestions,
+      ...adjectiveAdverbQuestions,
+      ...modifierQuestions,
+      ...refugeeQuestions,
+      ...vocabularyQuestions
     ];
 
     const state = {
+      activeQuestionIds: [],
       activeQuestions: [],
       currentIndex: 0,
       correct: 0,
@@ -1810,15 +697,16 @@
       score: 0,
       missed: [],
       answered: false,
-      currentChoices: [],
       topic: "All",
       mode: "Multiple Choice",
-      currentDisplayMode: "Multiple Choice"
+      currentDisplayMode: "Multiple Choice",
+      currentChoices: []
     };
 
     const topicSelect = document.getElementById("topicSelect");
     const modeSelect = document.getElementById("modeSelect");
     const startBtn = document.getElementById("startBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
     const restartBtn = document.getElementById("restartBtn");
     const resetSavedBtn = document.getElementById("resetSavedBtn");
     const savedInfo = document.getElementById("savedInfo");
@@ -1855,31 +743,65 @@
     function questionsForSelection(topic, mode) {
       let pool = topic === "All" ? questions.slice() : questions.filter(q => q.topic === topic);
       if (mode === "Final Review Quiz") {
-        pool = questions.slice();
-        return shuffle(pool).slice(0, Math.min(50, pool.length));
+        return shuffle(pool.length ? pool : questions).slice(0, Math.min(50, pool.length || questions.length));
       }
       return shuffle(pool.filter(q => q.modes.includes(mode) || mode === "Mixed Practice"));
     }
 
-    function getStorageKey(topic, mode) {
-      return "elaFinalBestScore:" + topic + ":" + mode;
+    function getBestKey(topic, mode) {
+      return BEST_PREFIX + topic + ":" + mode;
     }
 
-    function loadBestText() {
+    function getSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(indexOverride) {
+      if (!state.activeQuestionIds.length) return;
+      const session = {
+        topic: state.topic,
+        mode: state.mode,
+        activeQuestionIds: state.activeQuestionIds,
+        currentIndex: typeof indexOverride === "number" ? indexOverride : state.currentIndex,
+        correct: state.correct,
+        attempted: state.attempted,
+        score: state.score,
+        missed: state.missed,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      loadSavedText();
+    }
+
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+      loadSavedText();
+    }
+
+    function loadSavedText() {
       const topic = topicSelect.value;
       const mode = modeSelect.value;
-      const best = localStorage.getItem(getStorageKey(topic, mode));
-      savedInfo.textContent = best ? "Best saved score for this setup: " + best + "%" : "No saved score for this setup yet.";
+      const best = localStorage.getItem(getBestKey(topic, mode));
+      const session = getSavedSession();
+      const bestText = best ? "Best saved score for this setup: " + best + "%" : "No best score for this setup yet.";
+      const sessionText = session ? " Saved session: " + session.topic + " / " + session.mode + ", question " + Math.min(session.currentIndex + 1, session.activeQuestionIds.length) + " of " + session.activeQuestionIds.length + "." : " No saved session.";
+      savedInfo.textContent = bestText + sessionText;
+      resumeBtn.disabled = !session;
     }
 
     function saveBestIfNeeded() {
       const percent = state.attempted ? Math.round((state.correct / state.attempted) * 100) : 0;
-      const key = getStorageKey(state.topic, state.mode);
+      const key = getBestKey(state.topic, state.mode);
       const oldBest = Number(localStorage.getItem(key) || 0);
       if (state.attempted > 0 && percent > oldBest) {
         localStorage.setItem(key, String(percent));
       }
-      loadBestText();
+      loadSavedText();
     }
 
     function updateStats() {
@@ -1896,6 +818,7 @@
       state.topic = topicSelect.value;
       state.mode = modeSelect.value;
       state.activeQuestions = questionsForSelection(state.topic, state.mode);
+      state.activeQuestionIds = state.activeQuestions.map(q => q.id);
       state.currentIndex = 0;
       state.correct = 0;
       state.attempted = 0;
@@ -1906,10 +829,47 @@
 
       if (state.activeQuestions.length === 0) {
         practiceArea.innerHTML = '<p class="empty">No questions are available for that setup.</p>';
+        clearSession();
         return;
       }
 
+      saveSession();
       renderQuestion();
+    }
+
+    function resumeSavedSession() {
+      const session = getSavedSession();
+      if (!session || !Array.isArray(session.activeQuestionIds)) {
+        loadSavedText();
+        return;
+      }
+
+      const byId = new Map(questions.map(q => [q.id, q]));
+      const restoredQuestions = session.activeQuestionIds.map(id => byId.get(id)).filter(Boolean);
+      if (!restoredQuestions.length) {
+        clearSession();
+        practiceArea.innerHTML = '<p class="empty">Saved session could not be restored because its questions are no longer available.</p>';
+        return;
+      }
+
+      state.topic = session.topic || "All";
+      state.mode = session.mode || "Multiple Choice";
+      state.activeQuestionIds = restoredQuestions.map(q => q.id);
+      state.activeQuestions = restoredQuestions;
+      state.currentIndex = Math.min(Number(session.currentIndex) || 0, restoredQuestions.length);
+      state.correct = Number(session.correct) || 0;
+      state.attempted = Number(session.attempted) || 0;
+      state.score = Number(session.score) || 0;
+      state.missed = Array.isArray(session.missed) ? session.missed : [];
+      state.answered = false;
+      topicSelect.value = state.topic;
+      modeSelect.value = state.mode;
+
+      if (state.currentIndex >= state.activeQuestions.length) {
+        showReview();
+      } else {
+        renderQuestion();
+      }
     }
 
     function getQuestionMode() {
@@ -1929,7 +889,7 @@
       state.currentChoices = shuffle(question.choices || makeFallbackChoices(question));
       const numberText = "Question " + (state.currentIndex + 1) + " of " + state.activeQuestions.length;
 
-      let html = ''
+      let html = ""
         + '<div class="meta">'
         + '<span class="tag">' + escapeHtml(question.topic) + '</span>'
         + '<span class="tag">' + escapeHtml(state.currentDisplayMode) + '</span>'
@@ -1938,7 +898,7 @@
         + '<div class="prompt">' + question.prompt + '</div>';
 
       if (state.currentDisplayMode === "Flashcards") {
-        html += ''
+        html += ""
           + '<div class="flashcard">'
           + '<p><strong>Think of the answer, then reveal it.</strong></p>'
           + '<button id="showAnswerBtn" type="button">Show Answer</button>'
@@ -1952,7 +912,7 @@
           + '</div>'
           + '</div>';
       } else if (state.currentDisplayMode === "Type the Answer") {
-        html += ''
+        html += ""
           + '<form id="typeForm" class="type-form">'
           + '<label class="hidden" for="typeAnswer">Type your answer</label>'
           + '<input id="typeAnswer" type="text" autocomplete="off" placeholder="Type your answer" />'
@@ -1966,7 +926,7 @@
         html += '</div>';
       }
 
-      html += ''
+      html += ""
         + '<div id="feedbackBox"></div>'
         + '<div class="button-row">'
         + '<button id="nextBtn" type="button" class="secondary" disabled>Next Question</button>'
@@ -1975,6 +935,7 @@
       practiceArea.innerHTML = html;
       wireQuestionEvents();
       updateStats();
+      saveSession();
     }
 
     function makeFallbackChoices(question) {
@@ -1997,7 +958,11 @@
         const input = document.getElementById("typeAnswer");
         form.addEventListener("submit", event => {
           event.preventDefault();
-          handleTyped(input.value);
+          if (state.answered) {
+            nextQuestion();
+          } else {
+            handleTyped(input.value);
+          }
         });
         input.focus();
       }
@@ -2065,7 +1030,7 @@
       }
 
       const feedbackBox = document.getElementById("feedbackBox");
-      feedbackBox.innerHTML = ''
+      feedbackBox.innerHTML = ""
         + '<div class="feedback ' + (correct ? "good" : "bad") + '">'
         + '<h3>' + (correct ? "Correct" : "Not quite") + '</h3>'
         + '<p><strong>Correct answer:</strong> ' + escapeHtml(question.answer) + '</p>'
@@ -2075,10 +1040,13 @@
       const nextBtn = document.getElementById("nextBtn");
       nextBtn.disabled = false;
       nextBtn.textContent = state.currentIndex === state.activeQuestions.length - 1 ? "See Review" : "Next Question";
+      nextBtn.focus();
       updateStats();
+      saveSession(state.currentIndex + 1);
     }
 
     function nextQuestion() {
+      if (!state.activeQuestions.length || !state.answered) return;
       state.currentIndex++;
       updateStats();
 
@@ -2092,8 +1060,9 @@
     function showReview() {
       progressFill.style.width = "100%";
       saveBestIfNeeded();
+      clearSession();
       const percent = state.attempted ? Math.round((state.correct / state.attempted) * 100) : 0;
-      let html = ''
+      let html = ""
         + '<div class="meta">'
         + '<span class="tag">Complete</span>'
         + '<span class="tag">' + escapeHtml(state.topic) + '</span>'
@@ -2107,7 +1076,7 @@
       } else {
         html += '<h3>Missed Questions</h3><div class="review-list">';
         state.missed.forEach(item => {
-          html += ''
+          html += ""
             + '<div class="review-item">'
             + '<p><strong>Question:</strong> ' + item.prompt + '</p>'
             + '<p><strong>Your answer:</strong> ' + escapeHtml(item.yourAnswer || "No answer") + '</p>'
@@ -2134,19 +1103,37 @@
 
     startBtn.addEventListener("click", startPractice);
     restartBtn.addEventListener("click", startPractice);
-    topicSelect.addEventListener("change", loadBestText);
-    modeSelect.addEventListener("change", loadBestText);
+    resumeBtn.addEventListener("click", resumeSavedSession);
+    topicSelect.addEventListener("change", loadSavedText);
+    modeSelect.addEventListener("change", loadSavedText);
     resetSavedBtn.addEventListener("click", () => {
       Object.keys(localStorage).forEach(key => {
-        if (key.startsWith("elaFinalBestScore:")) localStorage.removeItem(key);
+        if (key.startsWith(BEST_PREFIX) || key === SESSION_KEY) localStorage.removeItem(key);
       });
-      loadBestText();
+      loadSavedText();
       savedInfo.textContent = "Saved progress has been reset.";
+      practiceArea.innerHTML = '<p class="empty">Saved progress reset. Choose a topic and mode, then press Start.</p>';
+      state.activeQuestions = [];
+      state.activeQuestionIds = [];
+      state.currentIndex = 0;
+      state.correct = 0;
+      state.attempted = 0;
+      state.score = 0;
+      state.missed = [];
+      state.answered = false;
+      updateStats();
     });
 
-    loadBestText();
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || !state.answered) return;
+      const active = document.activeElement;
+      if (active && active.tagName === "BUTTON" && active.id !== "nextBtn") return;
+      event.preventDefault();
+      nextQuestion();
+    });
+
+    loadSavedText();
     updateStats();
   </script>
 </body>
 </html>
-```
